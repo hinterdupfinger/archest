@@ -6,9 +6,9 @@
 
 # Interface: FunctionData
 
-Defined in: core/dist/dto.d.ts:60
+Defined in: core/dist/dto.d.ts:97
 
-Represents a function declaration or arrow function extracted from a file.
+Represents a function declaration, method, or arrow function extracted from a file.
 
 ## Properties
 
@@ -16,7 +16,7 @@ Represents a function declaration or arrow function extracted from a file.
 
 > `optional` **cyclomatic\_complexity?**: `number`
 
-Defined in: core/dist/dto.d.ts:72
+Defined in: core/dist/dto.d.ts:109
 
 The computed McCabe cyclomatic complexity of the function body.
 
@@ -26,7 +26,7 @@ The computed McCabe cyclomatic complexity of the function body.
 
 > **has\_explicit\_return\_type**: `boolean`
 
-Defined in: core/dist/dto.d.ts:70
+Defined in: core/dist/dto.d.ts:107
 
 True if the function explicitly declares a return type.
 
@@ -36,9 +36,9 @@ True if the function explicitly declares a return type.
 
 > **is\_async**: `boolean`
 
-Defined in: core/dist/dto.d.ts:66
+Defined in: core/dist/dto.d.ts:103
 
-True if the function is marked as async.
+True if the function is marked as async / suspend.
 
 ***
 
@@ -46,7 +46,7 @@ True if the function is marked as async.
 
 > **is\_exported**: `boolean`
 
-Defined in: core/dist/dto.d.ts:64
+Defined in: core/dist/dto.d.ts:101
 
 True if the function is exported from the file.
 
@@ -56,7 +56,7 @@ True if the function is exported from the file.
 
 > **is\_top\_level**: `boolean`
 
-Defined in: core/dist/dto.d.ts:68
+Defined in: core/dist/dto.d.ts:105
 
 True if the function is defined at the root level of the file context.
 
@@ -66,7 +66,7 @@ True if the function is defined at the root level of the file context.
 
 > `optional` **maintainability\_index?**: `number`
 
-Defined in: core/dist/dto.d.ts:74
+Defined in: core/dist/dto.d.ts:111
 
 The computed Halstead maintainability index (0-100).
 
@@ -76,6 +76,6 @@ The computed Halstead maintainability index (0-100).
 
 > **name**: `string` \| `null`
 
-Defined in: core/dist/dto.d.ts:62
+Defined in: core/dist/dto.d.ts:99
 
 The name of the function, or null if anonymous.

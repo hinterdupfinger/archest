@@ -6,7 +6,7 @@
 
 # Interface: FileData
 
-Defined in: core/dist/dto.d.ts:15
+Defined in: core/dist/dto.d.ts:19
 
 Represents a single source file in the project.
 Contains information about its path, dependencies, and all nested code blocks.
@@ -17,7 +17,7 @@ Contains information about its path, dependencies, and all nested code blocks.
 
 > **classes**: [`ClassData`](ClassData.md)[]
 
-Defined in: core/dist/dto.d.ts:19
+Defined in: core/dist/dto.d.ts:23
 
 An array of all classes defined within this file.
 
@@ -27,9 +27,9 @@ An array of all classes defined within this file.
 
 > `optional` **dependencies?**: `string`[]
 
-Defined in: core/dist/dto.d.ts:25
+Defined in: core/dist/dto.d.ts:31
 
-An array of raw module paths this file imports (e.g., './utils', 'react').
+An array of resolved internal module paths this file imports.
 
 ***
 
@@ -37,7 +37,7 @@ An array of raw module paths this file imports (e.g., './utils', 'react').
 
 > `optional` **external\_dependencies?**: `string`[]
 
-Defined in: core/dist/dto.d.ts:27
+Defined in: core/dist/dto.d.ts:33
 
 An array of external module imports (e.g., 'react', 'lodash').
 
@@ -47,7 +47,7 @@ An array of external module imports (e.g., 'react', 'lodash').
 
 > `optional` **external\_type\_dependencies?**: `string`[]
 
-Defined in: core/dist/dto.d.ts:31
+Defined in: core/dist/dto.d.ts:37
 
 An array of external type-only module imports.
 
@@ -57,9 +57,19 @@ An array of external type-only module imports.
 
 > **functions**: [`FunctionData`](FunctionData.md)[]
 
-Defined in: core/dist/dto.d.ts:21
+Defined in: core/dist/dto.d.ts:27
 
 An array of all top-level or exported functions defined within this file.
+
+***
+
+### package\_name?
+
+> `optional` **package\_name?**: `string` \| `null`
+
+Defined in: core/dist/dto.d.ts:39
+
+Optional logical namespace or package name (e.g. JVM/Go package).
 
 ***
 
@@ -67,7 +77,7 @@ An array of all top-level or exported functions defined within this file.
 
 > **path**: `string`
 
-Defined in: core/dist/dto.d.ts:17
+Defined in: core/dist/dto.d.ts:21
 
 The absolute path to the file.
 
@@ -77,7 +87,7 @@ The absolute path to the file.
 
 > **properties**: [`PropertyData`](PropertyData.md)[]
 
-Defined in: core/dist/dto.d.ts:23
+Defined in: core/dist/dto.d.ts:29
 
 An array of properties extracted from classes or objects in the file.
 
@@ -87,6 +97,16 @@ An array of properties extracted from classes or objects in the file.
 
 > `optional` **type\_dependencies?**: `string`[]
 
-Defined in: core/dist/dto.d.ts:29
+Defined in: core/dist/dto.d.ts:35
 
 An array of type-only module paths this file imports.
+
+***
+
+### types?
+
+> `optional` **types?**: [`TypeData`](TypeData.md)[]
+
+Defined in: core/dist/dto.d.ts:25
+
+An array of all language-independent type declarations (classes, interfaces, structs, traits, enums, etc.) defined within this file.

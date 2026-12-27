@@ -48,15 +48,40 @@ function download(url, dest) {
   });
 }
 
+const MAX_ATTEMPTS = 5;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function downloadWithRetry(url, dest) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await download(url, dest);
+      return;
+    } catch (err) {
+      if (attempt >= MAX_ATTEMPTS) throw err;
+      const delay = 2000 * 2 ** (attempt - 1);
+      console.warn(
+        `Attempt ${attempt}/${MAX_ATTEMPTS} failed (${err.message}); retrying in ${delay}ms...`,
+      );
+      await sleep(delay);
+    }
+  }
+}
+
 async function main() {
   console.log('Downloading fonts from Google Fonts...');
   for (const font of fonts) {
     const dest = path.join(FONTS_DIR, font.name);
+    if (fs.existsSync(dest) && fs.statSync(dest).size > 0) {
+      console.log(`Skipping ${font.name} (already exists)`);
+      continue;
+    }
     console.log(`Downloading ${font.name}...`);
     try {
-      await download(font.url, dest);
+      await downloadWithRetry(font.url, dest);
       console.log(`Successfully downloaded ${font.name}`);
     } catch (err) {
+      fs.rmSync(dest, { force: true });
       console.error(`Failed to download ${font.name}:`, err);
       process.exit(1);
     }

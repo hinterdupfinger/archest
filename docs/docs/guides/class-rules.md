@@ -18,12 +18,14 @@ You can assert that a group of classes matching one pattern does not import or d
 <Tabs defaultValue="ts" groupId="language-tabs">
 <TabItem value="ts" label="Vitest / Jest">
 
-In TypeScript/JS, you achieve class dependency assertions by querying files or checking the classes:
+In TypeScript/JS, you achieve class dependency assertions by querying files containing matching classes:
 
 ```typescript
-const repositories = project.getClasses({ matchNamePattern: /Repository$/ });
-// Check class dependency rules
-expect(repositories).not.toDependOnFilesInFolder('controllers');
+const repositoryFiles = project.getFiles({
+  withClass: { matchNamePattern: /Repository$/ },
+});
+// Check dependency rules on files declaring Repository classes
+expect(repositoryFiles).not.toDependOnFilesInFolder('controllers');
 ```
 
 </TabItem>
@@ -55,13 +57,57 @@ project.classes(".*Repository") shouldNotDependOn ".*Controller"
 You can perform deep inspections of the class AST, including inheritance, interface implementation, modifiers, and decorators, across both JavaScript/TypeScript and JVM projects.
 
 ### Query Filtering Options
-When calling `project.getClasses(options)`, you can filter using `ClassQueryOptions`:
-*   **`inFolder`**: Filters to classes physically located in the specified folder (e.g., `'services'`).
-*   **`matchNamePattern`**: Filters to classes matching a name pattern.
-*   **`withDecorator`**: Filters to classes annotated with a specific decorator (e.g., `'Injectable'`).
-*   **`extending`**: Filters to classes extending a specific base class (e.g., `'BaseRepository'`).
-*   **`implementing`**: Filters to classes implementing a specific interface (e.g., `'Initializable'`).
-*   **`havingModifier`**: Filters to classes with specific modifiers (e.g., `'export'`, `'abstract'`, `'default'`).
+
+When calling `project.getClasses(options)` (or the language-independent `project.getTypes(options)`), you can filter using `ClassQueryOptions` / `TypeQueryOptions`:
+
+-   **`kind`** _(`getTypes` only)_: Filters by normalized declaration kind (`'class'`, `'interface'`, `'enum'`, `'record'`, `'object'`, `'struct'`, `'trait'`, `'typeAlias'`).
+-   **`inFolder`**: Filters to types physically located in the specified folder (e.g., `'services'`).
+-   **`matchNamePattern`**: Filters to types matching a name pattern.
+-   **`withDecorator`**: Filters to types annotated with a specific decorator or annotation (e.g., `'Injectable'`, `'Service'`).
+-   **`extending`**: Filters to types extending a specific supertype (e.g., `'BaseRepository'`).
+-   **`implementing`**: Filters to types implementing a specific interface or trait (e.g., `'Initializable'`).
+-   **`havingModifier`**: Filters to types with specific modifiers (e.g., `'export'`, `'public'`, `'abstract'`, `'default'`, `'final'`).
+
+---
+
+## 2b. Language-Independent Type Queries (`getTypes`)
+
+In addition to `getClasses()`, `project.getTypes()` queries any declared type construct (`class`, `interface`, `enum`, `record`, `object`, `struct`, `trait`, or `typeAlias`) using the exact same assertion matchers:
+
+<Tabs defaultValue="ts" groupId="language-tabs">
+<TabItem value="ts" label="TypeScript / JS">
+
+```typescript
+const domainInterfaces = project.getTypes({
+  kind: 'interface',
+  inFolder: 'domain',
+});
+expect(domainInterfaces).toHaveModifier('export');
+expect(domainInterfaces).toResideInFolder('domain');
+```
+
+</TabItem>
+<TabItem value="junit6" label="JUnit 6 (Java)">
+
+```java
+TypeLocator dtoRecords = project.getTypes(
+    new TypeQueryOptions().kind("record").inFolder("dto")
+);
+ArchestAssertions.assertThat(dtoRecords).toResideInFolder("dto");
+```
+
+</TabItem>
+<TabItem value="kotest" label="Kotest (Kotlin DSL)">
+
+```kotlin
+val dtoRecords = project.getTypes(
+    TypeQueryOptions().kind("record").inFolder("dto")
+)
+dtoRecords shouldResideInFolder "dto"
+```
+
+</TabItem>
+</Tabs>
 
 ---
 
@@ -71,6 +117,7 @@ When calling `project.getClasses(options)`, you can filter using `ClassQueryOpti
 <TabItem value="ts" label="TypeScript / JS">
 
 ### Example: Enforcing Framework Conventions
+
 ```typescript
 // 1. All classes ending with 'Controller' MUST reside in a 'controllers' folder.
 const controllers = project.getClasses({ matchNamePattern: /Controller$/ });
@@ -82,6 +129,7 @@ expect(folderClasses).toHaveModifier('export');
 ```
 
 ### Example: Enforcing Object-Oriented Interfaces
+
 ```typescript
 const repositories = project.getClasses({ matchNamePattern: /Repository$/ });
 
@@ -97,6 +145,7 @@ expect(daos).toExtendClass('BaseEntity');
 <TabItem value="junit6" label="JUnit 6 (Java)">
 
 ### Example: Enforcing Framework Conventions
+
 ```java
 // 1. All classes ending with 'Controller' MUST reside in a 'controllers' folder.
 ClassLocator controllers = project.getClasses(new ClassQueryOptions().matchNamePattern(".*Controller$"));
@@ -108,6 +157,7 @@ ArchestAssertions.assertThat(folderClasses).toHaveModifier("export");
 ```
 
 ### Example: Enforcing Object-Oriented Interfaces
+
 ```java
 ClassLocator repositories = project.getClasses(new ClassQueryOptions().matchNamePattern(".*Repository$"));
 
@@ -123,6 +173,7 @@ ArchestAssertions.assertThat(daos).toExtendClass("BaseEntity");
 <TabItem value="kotest" label="Kotest (Kotlin DSL)">
 
 ### Example: Enforcing Framework Conventions
+
 ```kotlin
 // 1. All classes ending with 'Controller' MUST reside in a 'controllers' folder.
 val controllers = project.getClasses(ClassQueryOptions().matchNamePattern(".*Controller$"))
@@ -134,6 +185,7 @@ folderClasses shouldHaveModifier "export"
 ```
 
 ### Example: Enforcing Object-Oriented Interfaces
+
 ```kotlin
 val repositories = project.getClasses(ClassQueryOptions().matchNamePattern(".*Repository$"))
 
@@ -152,23 +204,23 @@ daos shouldExtendClass "BaseEntity"
 
 ## Available Matchers
 
-*   **TypeScript / JS**:
-    *   `.toResideInFolder(folder: string)`
-    *   `.toMatchNamePattern(pattern: string | RegExp)`
-    *   `.toHaveModifier(modifier: 'export' | 'default' | 'abstract')`
-    *   `.toExtendClass(className: string)`
-    *   `.toImplementInterface(interfaceName: string)`
-    *   `.toHaveNameMatchingFileName()`
-    *   `.toHaveMaxCyclomaticComplexity(max: number)`
-*   **JVM (JUnit 6 / Kotest)**:
-    *   `shouldNotDependOn(targetPattern: string)` / `.shouldNotDependOn(targetPattern)` (legacy DSL)
-    *   `.toResideInFolder(String)` / `shouldResideInFolder`
-    *   `.toHaveModifier(String)` / `shouldHaveModifier` (supports `export`, `default`, `abstract`)
-    *   `.toExtendClass(String)` / `shouldExtendClass`
-    *   `.toImplementInterface(String)` / `shouldImplementInterface`
-    *   `.toMatchNamePattern(String)` / `shouldMatchNamePattern`
-    *   `.toHaveMaxCyclomaticComplexity(long)` / `shouldHaveMaxCyclomaticComplexity`
-    *   `.toHaveNameMatchingFileName()` / `shouldHaveNameMatchingFileName()`
+-   **TypeScript / JS**:
+    -   `.toResideInFolder(folder: string)`
+    -   `.toMatchNamePattern(pattern: string | RegExp)`
+    -   `.toHaveModifier(modifier: 'export' | 'default' | 'abstract')`
+    -   `.toExtendClass(className: string)`
+    -   `.toImplementInterface(interfaceName: string)`
+    -   `.toHaveNameMatchingFileName()`
+    -   `.toHaveMaxCyclomaticComplexity(max: number)`
+-   **JVM (JUnit 6 / Kotest)**:
+    -   `shouldNotDependOn(targetPattern: string)` / `.shouldNotDependOn(targetPattern)` (legacy DSL)
+    -   `.toResideInFolder(String)` / `shouldResideInFolder`
+    -   `.toHaveModifier(String)` / `shouldHaveModifier` (supports `export`, `default`, `abstract`)
+    -   `.toExtendClass(String)` / `shouldExtendClass`
+    -   `.toImplementInterface(String)` / `shouldImplementInterface`
+    -   `.toMatchNamePattern(String)` / `shouldMatchNamePattern`
+    -   `.toHaveMaxCyclomaticComplexity(long)` / `shouldHaveMaxCyclomaticComplexity`
+    -   `.toHaveNameMatchingFileName()` / `shouldHaveNameMatchingFileName()`
 
 :::warning[Gotcha: Anonymous Classes]
 In JS/TS, default exported classes without a name (`export default class {}`) are parsed as anonymous classes. Pattern matchers (`toMatchNamePattern`) will fail on anonymous classes unless you explicitly name them.

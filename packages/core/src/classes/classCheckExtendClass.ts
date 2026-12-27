@@ -1,3 +1,4 @@
+import { nativeTypeCheckExtend } from '@archest/core-rust';
 import type { RuleResult } from '../types';
 import type { ClassLocatorData } from './types';
 
@@ -6,23 +7,23 @@ export function classCheckExtendClass(
   className: string,
   isNot: boolean,
 ): RuleResult {
-  const violations: string[] = [];
-  for (const c of locator.classes) {
-    const name = c.name || 'Anonymous';
-    let matches = false;
-    if (c.extends === className) {
-      matches = true;
-    }
-    if (isNot && matches) {
-      violations.push(`Class ${name} extends ${className}, but it shouldn't.`);
-    } else if (!isNot && !matches) {
-      violations.push(
-        `Class ${name} does not extend ${className}, but it should.`,
-      );
-    }
-  }
+  const res =
+    locator.archestProject && locator._itemRefs
+      ? locator.archestProject.checkTypesExtend(
+          locator._itemRefs,
+          'Class',
+          className,
+          !!isNot,
+        )
+      : nativeTypeCheckExtend(
+          JSON.stringify(locator.classes),
+          true,
+          'Class',
+          className,
+          !!isNot,
+        );
   return {
-    pass: violations.length === 0,
-    message: () => violations.join('\n'),
+    pass: res.pass,
+    message: () => res.message,
   };
 }

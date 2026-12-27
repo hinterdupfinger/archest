@@ -5,6 +5,17 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "build/**", "*.node"]
     },
+    "@archest/core-rust#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../../Cargo.toml",
+        "../../Cargo.lock",
+        "../../crates/**/*.rs",
+        "../../crates/**/Cargo.toml"
+      ],
+      "outputs": ["*.node", "index.js", "index.d.ts"]
+    },
     "test": {
       "dependsOn": ["build"],
       "outputs": []

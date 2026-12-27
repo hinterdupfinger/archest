@@ -1,0 +1,77 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices"],
+  "labels": ["dependencies"],
+  "minimumReleaseAge": "3 days",
+  "ignorePaths": ["**/node_modules/**", "codemods/**/tests/fixtures/**"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true
+  },
+  "packageRules": [
+    {
+      "description": "Preserve wildcard peerDependencies (vitest: *, jest: *) so new runner versions never require republishing",
+      "matchDepTypes": ["peerDependencies"],
+      "enabled": false
+    },
+    {
+      "description": "Keep Docusaurus packages synchronized at the exact same version",
+      "matchPackageNames": ["/^@docusaurus//"],
+      "groupName": "Docusaurus"
+    },
+    {
+      "description": "Keep NAPI-RS Rust crates and Node CLI synchronized",
+      "matchPackageNames": [
+        "napi",
+        "napi-derive",
+        "napi-build",
+        "/^@napi-rs//"
+      ],
+      "groupName": "NAPI-RS toolchain"
+    },
+    {
+      "description": "Group tree-sitter runtime and language grammars together",
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["/^tree-sitter/"],
+      "groupName": "tree-sitter grammars"
+    },
+    {
+      "description": "Group UniFFI Rust bindings updates",
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["/^uniffi/"],
+      "groupName": "UniFFI"
+    },
+    {
+      "description": "Group JUnit 6 Jupiter and Platform JVM dependencies together",
+      "matchManagers": ["gradle"],
+      "matchPackageNames": ["/^org\\.junit\\./"],
+      "groupName": "JUnit 6"
+    },
+    {
+      "description": "Group Kotest JVM dependencies together",
+      "matchManagers": ["gradle"],
+      "matchPackageNames": ["/^io\\.kotest:/"],
+      "groupName": "Kotest"
+    },
+    {
+      "description": "Group JS/TS build, lint, and compiler toolchain updates",
+      "matchManagers": ["npm"],
+      "matchPackageNames": [
+        "@biomejs/biome",
+        "tsrs",
+        "turbo",
+        "typedoc",
+        "typedoc-plugin-markdown",
+        "vite",
+        "vitest"
+      ],
+      "groupName": "JS/TS build and test toolchain"
+    },
+    {
+      "description": "Automerge non-major devDependencies and GitHub Actions updates once CI passes",
+      "matchDepTypes": ["devDependencies", "action"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true
+    }
+  ]
+}

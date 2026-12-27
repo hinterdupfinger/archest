@@ -53,6 +53,10 @@ class ArchestKotestSpec : StringSpec({
         val repoClasses = project.getClasses(ClassQueryOptions().matchNamePattern(".*Repository"))
         repoClasses shouldNotHaveModifier "abstract"
 
+        // 2b. TypeLocator assertions (classes, interfaces, records, objects)
+        val types = project.getTypes(TypeQueryOptions().kind("record"))
+        types shouldResideInFolder "core"
+
         // 3. FunctionLocator assertions
         val functions = project.getFunctions(FunctionQueryOptions().matchNamePattern("^locate.*"))
         functions.shouldHaveExplicitReturnType()
@@ -70,7 +74,7 @@ class ArchestKotestSpec : StringSpec({
     }
 })
 
-private fun locateSourceFiles(dir: File, files: MutableList<String>) {
+private fun locateSourceFiles(dir: File, files: MutableList<String>): Unit {
     val list = dir.listFiles() ?: return
     for (file in list) {
         if (file.isDirectory) {

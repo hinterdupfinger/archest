@@ -12,6 +12,9 @@ export type {
   ProjectData,
   PropertyData,
   PropertyQueryOptions,
+  TypeData,
+  TypeKind,
+  TypeQueryOptions,
 } from '@archest/core';
 export {
   type ParseProjectOptions,

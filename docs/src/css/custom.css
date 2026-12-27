@@ -1,7 +1,5 @@
 /**
- * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
+ * Global styles & 3-Tier Design Tokens (--prim-* -> --sem-* -> --comp-*)
  */
 
 @font-face {
@@ -13,6 +11,15 @@
 }
 
 @font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  src: local("Arial"), local("Helvetica Neue");
+  size-adjust: 101%;
+  ascent-override: 98%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
   font-family: "Domine";
   src: url("/fonts/Domine-VariableFont_wght.ttf") format("truetype");
   font-weight: 400 700;
@@ -20,20 +27,72 @@
   font-display: swap;
 }
 
-/* You can override the default Infima variables here. */
-:root {
-  --evergreen: #091e05;
-  --dark-spruce: #004f2d;
-  --sweet-peony: #d87cac;
-  --honey-bronze: #f6ae2d;
-  --pastel-pink: #f9b9c3;
+@font-face {
+  font-family: "Domine Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  size-adjust: 104%;
+  ascent-override: 92%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}
 
+:root {
+  /* Tier 1: Primitive Tokens */
+  --prim-color-evergreen: #091e05;
+  --prim-color-spruce-700: #004f2d;
+  --prim-color-spruce-800: #003d22;
+  --prim-color-peony-500: #d87cac;
+  --prim-color-peony-700: #933267;
+  --prim-color-amber-400: #f6ae2d;
+  --prim-color-amber-300: #f9c66c;
+  --prim-color-rose-200: #f9b9c3;
+  --prim-color-white: #ffffff;
+
+  --prim-space-2: 0.5rem;
+  --prim-space-3: 0.75rem;
+  --prim-space-4: 1rem;
+  --prim-space-6: 1.5rem;
+  --prim-space-8: 2rem;
+  --prim-space-12: 3rem;
+  --prim-space-20: 5rem;
+
+  --prim-radius-md: 0.5rem;
+  --prim-radius-lg: 0.75rem;
+  --prim-radius-xl: 1rem;
+  --prim-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Tier 2: Semantic Tokens (Light Mode) */
+  --sem-surface-page: var(--ifm-background-color);
+  --sem-surface-band: var(--ifm-background-surface-color);
+  --sem-surface-card: var(--ifm-background-color);
+  --sem-surface-icon: rgba(0, 79, 45, 0.08);
+  --sem-text-primary: var(--ifm-font-color-base);
+  --sem-text-muted: var(--ifm-color-emphasis-700);
+  --sem-accent-icon: var(--prim-color-spruce-700);
+  --sem-hero-title-start: var(--prim-color-spruce-700);
+  --sem-hero-title-end: var(--prim-color-peony-700);
+  --sem-border-subtle: var(--ifm-color-emphasis-200);
+  --sem-border-strong: var(--ifm-color-emphasis-300);
+  --sem-border-hover: var(--prim-color-spruce-700);
+  --sem-border-focus: var(--prim-color-spruce-700);
+  --sem-focus-ring: 0 0 0 3px rgba(0, 79, 45, 0.24);
+  --sem-shadow-hero: 0 16px 36px rgba(9, 30, 5, 0.12);
+  --sem-shadow-card: 0 2px 8px rgba(9, 30, 5, 0.05);
+  --sem-shadow-card-hover: 0 10px 24px rgba(9, 30, 5, 0.1);
+  --sem-shadow-cta-hover: 0 6px 16px rgba(0, 79, 45, 0.26);
+
+  /* Tier 3: Component Tokens */
+  --comp-btn-primary-bg: var(--prim-color-spruce-700);
+  --comp-btn-primary-bg-hover: var(--prim-color-spruce-800);
+  --comp-btn-primary-fg: var(--prim-color-white);
+  --comp-card-radius: var(--prim-radius-lg);
+  --comp-hero-code-radius: var(--prim-radius-xl);
+
+  /* Docusaurus / Infima Bindings */
   --ifm-font-family-base:
-    "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, Ubuntu,
-    Cantarell, Noto Sans, sans-serif;
-  --ifm-heading-font-family:
-    "Domine", "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto,
-    Ubuntu, Cantarell, Noto Sans, sans-serif;
+    "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", system-ui, -apple-system,
+    Segoe UI, Roboto, sans-serif;
+  --ifm-heading-font-family: "Domine", "Domine Fallback", Georgia, serif;
 
   --ifm-color-primary: #004f2d;
   --ifm-color-primary-dark: #004729;
@@ -44,11 +103,26 @@
   --ifm-color-primary-lightest: #4d846c;
 
   --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.08);
 }
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
 [data-theme="dark"] {
+  --sem-surface-icon: rgba(246, 174, 45, 0.14);
+  --sem-accent-icon: var(--prim-color-amber-400);
+  --sem-hero-title-start: var(--prim-color-amber-400);
+  --sem-hero-title-end: var(--prim-color-rose-200);
+  --sem-border-hover: var(--prim-color-amber-400);
+  --sem-border-focus: var(--prim-color-amber-400);
+  --sem-focus-ring: 0 0 0 3px rgba(246, 174, 45, 0.3);
+  --sem-shadow-hero: 0 18px 40px rgba(0, 0, 0, 0.42);
+  --sem-shadow-card: 0 4px 12px rgba(0, 0, 0, 0.25);
+  --sem-shadow-card-hover: 0 12px 26px rgba(0, 0, 0, 0.38);
+  --sem-shadow-cta-hover: 0 6px 18px rgba(246, 174, 45, 0.28);
+
+  --comp-btn-primary-bg: var(--prim-color-amber-400);
+  --comp-btn-primary-bg-hover: var(--prim-color-amber-300);
+  --comp-btn-primary-fg: var(--prim-color-evergreen);
+
   --ifm-color-primary: #f6ae2d;
   --ifm-color-primary-dark: #dd9d29;
   --ifm-color-primary-darker: #d19426;
@@ -58,4 +132,11 @@
   --ifm-color-primary-lightest: #f9c66c;
 
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }

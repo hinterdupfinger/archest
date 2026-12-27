@@ -12,6 +12,9 @@ export type {
   ProjectData,
   PropertyData,
   PropertyQueryOptions,
+  TypeData,
+  TypeKind,
+  TypeQueryOptions,
 } from '@archest/core';
 export {
   type ParseProjectOptions,
@@ -22,9 +25,13 @@ export { type ArchestMatchers, setupMatchers } from './matchers';
 
 import type { ArchestMatchers } from './matchers';
 
+declare global {
+  namespace Chai {
+    interface Assertion extends ArchestMatchers {}
+  }
+}
+
 declare module 'vitest' {
-  interface Assertion<R extends void | Promise<void> = void, T = unknown>
-    extends ArchestMatchers<R> {}
   // biome-ignore lint/suspicious/noExplicitAny: Matcher signature
   interface AsymmetricMatchersContaining extends ArchestMatchers<any> {}
 }

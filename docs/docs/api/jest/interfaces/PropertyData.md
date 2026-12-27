@@ -6,9 +6,9 @@
 
 # Interface: PropertyData
 
-Defined in: core/dist/dto.d.ts:79
+Defined in: core/dist/dto.d.ts:116
 
-Represents a class property or interface member extracted from the AST.
+Represents a class property, struct field, or interface member extracted from the AST.
 
 ## Properties
 
@@ -16,9 +16,9 @@ Represents a class property or interface member extracted from the AST.
 
 > **is\_readonly**: `boolean`
 
-Defined in: core/dist/dto.d.ts:83
+Defined in: core/dist/dto.d.ts:120
 
-True if the property is marked with the 'readonly' modifier.
+True if the property is marked as readonly / immutable.
 
 ***
 
@@ -26,6 +26,6 @@ True if the property is marked with the 'readonly' modifier.
 
 > **name**: `string`
 
-Defined in: core/dist/dto.d.ts:81
+Defined in: core/dist/dto.d.ts:118
 
 The name of the property.

@@ -19,13 +19,13 @@ public class Junit6ArchitectureTest {
         // 1. Files in domain should not depend on infrastructure (with counter-checks)
         FileLocator domain = project.getFiles(new FileQueryOptions().inFolder("domain"));
         FileLocator infra = project.getFiles(new FileQueryOptions().inFolder("infrastructure"));
-        org.junit.jupiter.api.Assertions.assertFalse(domain.getFiles().isEmpty(), "Domain folder must contain files");
-        org.junit.jupiter.api.Assertions.assertFalse(infra.getFiles().isEmpty(), "Infrastructure folder must contain files");
+        org.junit.jupiter.api.Assertions.assertFalse(domain.files().isEmpty(), "Domain folder must contain files");
+        org.junit.jupiter.api.Assertions.assertFalse(infra.files().isEmpty(), "Infrastructure folder must contain files");
         ArchestAssertions.assertThat(domain).notToDependOnFilesInFolder("infrastructure");
 
         // 2. Class naming rules (with counter-check)
         ClassLocator services = project.getClasses(new ClassQueryOptions().inFolder("services"));
-        org.junit.jupiter.api.Assertions.assertFalse(services.getClasses().isEmpty(), "Services folder must contain classes");
+        org.junit.jupiter.api.Assertions.assertFalse(services.classes().isEmpty(), "Services folder must contain classes");
         ArchestAssertions.assertThat(services).toMatchNamePattern(".*Service$");
 
         // 3. Layered architecture definition
@@ -34,7 +34,7 @@ public class Junit6ArchitectureTest {
             .layer("Services", "services")
             .layer("Controllers", "controllers");
 
-        layered.whereLayer("Domain").shouldNotAccessAnyLayer();
+        layered.whereLayer("Controllers").shouldNotBeAccessedByAnyLayer();
         layered.whereLayer("Services").shouldOnlyBeAccessedBy("Controllers");
 
         ArchestAssertions.assertThat(layered).toPass();

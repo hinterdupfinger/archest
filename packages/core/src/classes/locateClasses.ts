@@ -1,68 +1,72 @@
+import {
+  type ArchestProject,
+  nativeLocateClassesIndices,
+} from '@archest/core-rust';
 import type { ClassData, ProjectData } from '../dto';
-import { getCommonPrefix, isFileInFolder } from '../utils/paths';
+import { defineLazyLocatorProperties } from '../utils/defineLazyLocatorProperties';
+import { serializePattern } from '../utils/serializePattern';
 import type { ClassLocatorData, ClassQueryOptions } from './types';
 
 export function locateClasses(
   classes: (ClassData & { _filePath: string })[],
   projectData: ProjectData,
   options?: ClassQueryOptions,
+  archestProject?: ArchestProject,
+  getProjectData?: () => ProjectData,
 ): ClassLocatorData {
-  let filtered = classes;
+  const serializeClassQuery = (opts: ClassQueryOptions): string =>
+    JSON.stringify({
+      inFolder: opts.inFolder,
+      matchNamePattern: opts.matchNamePattern
+        ? serializePattern(opts.matchNamePattern).source
+        : undefined,
+      withDecorator: opts.withDecorator,
+      extending: opts.extending,
+      implementing: opts.implementing,
+      havingModifier: opts.havingModifier,
+    });
 
-  if (options?.inFolder) {
-    const filePaths = classes.map((c) => c._filePath);
-    const projectRoot = projectData.projectRoot || getCommonPrefix(filePaths);
-    filtered = filtered.filter((c) =>
-      // biome-ignore lint/style/noNonNullAssertion: options.inFolder is checked in the outer if block
-      isFileInFolder(c._filePath, projectRoot, options.inFolder!),
+  if (archestProject) {
+    const queryJson = options ? serializeClassQuery(options) : undefined;
+    const itemRefs = archestProject.locateClassRefs(queryJson);
+    const result = {
+      type: 'ClassLocator' as const,
+      classes: [] as (ClassData & { _filePath: string })[],
+      projectData,
+    };
+    return defineLazyLocatorProperties(
+      result,
+      { archestProject, _itemRefs: itemRefs },
+      {
+        classes: () => {
+          const pd = getProjectData ? getProjectData() : projectData;
+          return itemRefs.map((ref) => ({
+            ...pd.files[ref.fileIdx].classes[ref.dtoIdx],
+            _filePath: pd.files[ref.fileIdx].path,
+          }));
+        },
+        projectData: () => (getProjectData ? getProjectData() : projectData),
+      },
     );
   }
-  if (options?.matchNamePattern) {
-    const regex =
-      typeof options.matchNamePattern === 'string'
-        ? new RegExp(options.matchNamePattern)
-        : options.matchNamePattern;
-    filtered = filtered.filter((c) => {
-      return c.name && regex.test(c.name);
-    });
+
+  if (!options) {
+    return {
+      type: 'ClassLocator',
+      classes,
+      projectData,
+    };
   }
-  if (options?.withDecorator) {
-    const decorator = options.withDecorator;
-    filtered = filtered.filter((c) => {
-      return c.decorators.includes(decorator);
-    });
-  }
-  if (options?.extending) {
-    filtered = filtered.filter((c) => {
-      return c.extends === options.extending;
-    });
-  }
-  if (options?.implementing) {
-    const implementing = options.implementing;
-    filtered = filtered.filter((c) => {
-      return c.implements.includes(implementing);
-    });
-  }
-  if (options?.havingModifier) {
-    filtered = filtered.filter((c) => {
-      switch (options.havingModifier) {
-        case 'export':
-          return c.is_exported;
-        case 'default':
-          return c.is_default;
-        case 'abstract':
-          return c.is_abstract;
-        default:
-          throw new Error(
-            `Modifier ${options.havingModifier} is not fully supported.`,
-          );
-      }
-    });
-  }
+
+  const indices = nativeLocateClassesIndices(
+    JSON.stringify(classes),
+    projectData?.projectRoot,
+    serializeClassQuery(options),
+  );
 
   return {
     type: 'ClassLocator',
-    classes: filtered,
+    classes: indices.map((idx) => classes[idx]),
     projectData,
   };
 }

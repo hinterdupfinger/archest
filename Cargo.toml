@@ -1,5 +1,45 @@
 [workspace]
 members = [
-    "packages/core-rust"
+    "crates/archest-ir",
+    "crates/archest-frontend-api",
+    "crates/frontends/archest-lang-ts",
+    "crates/frontends/archest-lang-jvm",
+    "crates/archest-engine",
+    "crates/bindings/archest-napi",
+    "crates/bindings/archest-uniffi",
 ]
 resolver = "2"
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/hinterdupfinger/archest"
+
+[workspace.dependencies]
+archest-ir = { path = "crates/archest-ir" }
+archest-frontend-api = { path = "crates/archest-frontend-api" }
+archest-lang-ts = { path = "crates/frontends/archest-lang-ts" }
+archest-lang-jvm = { path = "crates/frontends/archest-lang-jvm" }
+archest-engine = { path = "crates/archest-engine", default-features = false }
+
+globset = "0.4.22"
+ignore = "0.4.35"
+napi = { version = "3.18.0", default-features = false, features = ["napi4", "napi5", "napi6", "napi7", "napi8"] }
+napi-build = "2.8.0"
+napi-derive = "3.9.0"
+regex = "1.13.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.24"
+tree-sitter = "0.27.3"
+tree-sitter-css = "0.25.0"
+tree-sitter-html = "0.23.2"
+tree-sitter-java = "0.23.5"
+tree-sitter-javascript = "0.25.0"
+tree-sitter-kotlin-ng = "1.1.0"
+tree-sitter-typescript = "0.23.2"
+uniffi = { version = "0.33.0", features = ["cli"] }
+
+[profile.release]
+strip = "none"

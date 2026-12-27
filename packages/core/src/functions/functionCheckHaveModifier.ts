@@ -1,4 +1,4 @@
-import { sharedCheckHaveModifier } from '../shared/sharedCheckHaveModifier';
+import { nativeFunctionCheckHaveModifier } from '@archest/core-rust';
 import type { RuleResult } from '../types';
 import type { FunctionLocatorData } from './types';
 
@@ -7,11 +7,20 @@ export function functionCheckHaveModifier(
   modifierStr: string,
   isNot: boolean,
 ): RuleResult {
-  return sharedCheckHaveModifier(
-    locator.functions,
-    (f) => f.name,
-    'Function',
-    modifierStr,
-    isNot,
-  );
+  const res =
+    locator.archestProject && locator._itemRefs
+      ? locator.archestProject.checkFunctionsHaveModifier(
+          locator._itemRefs,
+          modifierStr,
+          !!isNot,
+        )
+      : nativeFunctionCheckHaveModifier(
+          JSON.stringify(locator.functions),
+          modifierStr,
+          !!isNot,
+        );
+  return {
+    pass: res.pass,
+    message: () => res.message,
+  };
 }

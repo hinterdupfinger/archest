@@ -49,22 +49,22 @@ public class ArchestAssertions {
         }
 
         public FileLocatorAssertion toDependOnFilesInFolder(String folder) {
-            check(RuleChecks.checkDependOnFilesInFolder(locator, folder, false));
+            check(RuleChecks.fileCheckDependOnFilesInFolder(locator, folder, false));
             return this;
         }
 
         public FileLocatorAssertion notToDependOnFilesInFolder(String folder) {
-            check(RuleChecks.checkDependOnFilesInFolder(locator, folder, true));
+            check(RuleChecks.fileCheckDependOnFilesInFolder(locator, folder, true));
             return this;
         }
 
         public FileLocatorAssertion toDependOnExternalModule(String pattern) {
-            check(RuleChecks.checkDependOnExternalModule(locator, pattern, false));
+            check(RuleChecks.fileCheckDependOnExternalModule(locator, pattern, false));
             return this;
         }
 
         public FileLocatorAssertion notToDependOnExternalModule(String pattern) {
-            check(RuleChecks.checkDependOnExternalModule(locator, pattern, true));
+            check(RuleChecks.fileCheckDependOnExternalModule(locator, pattern, true));
             return this;
         }
 
@@ -201,6 +201,95 @@ public class ArchestAssertions {
     @NonNull
     public static ClassLocatorAssertion assertThat(@NonNull ClassLocator locator) {
         return new ClassLocatorAssertion(locator);
+    }
+
+    public static class TypeLocatorAssertion {
+        private final TypeLocator locator;
+
+        public TypeLocatorAssertion(TypeLocator locator) {
+            this.locator = locator;
+        }
+
+        private void check(JvmRuleResult result) {
+            if (!result.pass()) {
+                throw new AssertionError(result.message());
+            }
+        }
+
+        public TypeLocatorAssertion toResideInFolder(String folder) {
+            check(RuleChecks.typeCheckResideInFolder(locator, folder, false));
+            return this;
+        }
+
+        public TypeLocatorAssertion notToResideInFolder(String folder) {
+            check(RuleChecks.typeCheckResideInFolder(locator, folder, true));
+            return this;
+        }
+
+        public TypeLocatorAssertion toHaveModifier(String modifier) {
+            check(RuleChecks.typeCheckHaveModifier(locator, modifier, false));
+            return this;
+        }
+
+        public TypeLocatorAssertion notToHaveModifier(String modifier) {
+            check(RuleChecks.typeCheckHaveModifier(locator, modifier, true));
+            return this;
+        }
+
+        public TypeLocatorAssertion toExtendClass(String baseName) {
+            check(RuleChecks.typeCheckExtendClass(locator, baseName, false));
+            return this;
+        }
+
+        public TypeLocatorAssertion notToExtendClass(String baseName) {
+            check(RuleChecks.typeCheckExtendClass(locator, baseName, true));
+            return this;
+        }
+
+        public TypeLocatorAssertion toImplementInterface(String interfaceName) {
+            check(RuleChecks.typeCheckImplementInterface(locator, interfaceName, false));
+            return this;
+        }
+
+        public TypeLocatorAssertion notToImplementInterface(String interfaceName) {
+            check(RuleChecks.typeCheckImplementInterface(locator, interfaceName, true));
+            return this;
+        }
+
+        public TypeLocatorAssertion toMatchNamePattern(String pattern) {
+            check(RuleChecks.typeCheckMatchNamePattern(locator, pattern, false));
+            return this;
+        }
+
+        public TypeLocatorAssertion notToMatchNamePattern(String pattern) {
+            check(RuleChecks.typeCheckMatchNamePattern(locator, pattern, true));
+            return this;
+        }
+
+        public TypeLocatorAssertion toHaveMaxCyclomaticComplexity(long max) {
+            check(RuleChecks.typeCheckHaveMaxCyclomaticComplexity(locator, max, false));
+            return this;
+        }
+
+        public TypeLocatorAssertion notToHaveMaxCyclomaticComplexity(long max) {
+            check(RuleChecks.typeCheckHaveMaxCyclomaticComplexity(locator, max, true));
+            return this;
+        }
+
+        public TypeLocatorAssertion toHaveNameMatchingFileName() {
+            check(RuleChecks.typeCheckHaveNameMatchingFileName(locator, false));
+            return this;
+        }
+
+        public TypeLocatorAssertion notToHaveNameMatchingFileName() {
+            check(RuleChecks.typeCheckHaveNameMatchingFileName(locator, true));
+            return this;
+        }
+    }
+
+    @NonNull
+    public static TypeLocatorAssertion assertThat(@NonNull TypeLocator locator) {
+        return new TypeLocatorAssertion(locator);
     }
 
     public static class FunctionLocatorAssertion {

@@ -1,0 +1,26 @@
+schema_version: "1.0"
+engine: "2.2"
+
+name: "archest-public-api-migration"
+version: "2.0.0"
+description: "Migrate Archest TypeScript/JavaScript and JVM (Java/Kotlin) codebases to the updated public API (withClass/withFunction, fileCheckDependOn*, projectData)"
+author: "Archest Contributors"
+license: "MIT"
+repository: "https://github.com/hinterdupfinger/archest"
+
+targets:
+  languages: ["typescript", "tsx", "javascript", "java", "kotlin"]
+
+keywords:
+  ["archest", "vitest", "jest", "junit6", "kotest", "architecture", "migration"]
+
+registry:
+  access: "public"
+  visibility: "public"
+
+capabilities: []
+
+workflows:
+  - name: main
+    default: true
+    path: src/workflow.ts

@@ -31,6 +31,7 @@ See a full template example in [Junit6ArchitectureTest.java](file:///Users/jonat
 
 ### Query Options
 *   `project.getFiles(new FileQueryOptions().inFolder(folder).matchNamePattern(pattern))`
+*   `project.getTypes(new TypeQueryOptions().kind("record").inFolder(folder)...)`
 *   `project.getClasses(new ClassQueryOptions().inFolder(folder)...)`
 *   `project.getFunctions(new FunctionQueryOptions().inFolder(folder)...)`
 *   `project.getProperties(new PropertyQueryOptions().inFolder(folder)...)`

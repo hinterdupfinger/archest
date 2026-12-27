@@ -5,8 +5,9 @@ import java.util.regex.Pattern;
 public class FileQueryOptions {
     private String inFolder;
     private Pattern matchNamePattern;
-    private ClassQueryOptions hasClass;
-    private FunctionQueryOptions hasFunction;
+    private ClassQueryOptions withClass;
+    private TypeQueryOptions withType;
+    private FunctionQueryOptions withFunction;
 
     public FileQueryOptions inFolder(String inFolder) {
         this.inFolder = inFolder;
@@ -23,13 +24,18 @@ public class FileQueryOptions {
         return this;
     }
 
-    public FileQueryOptions hasClass(ClassQueryOptions hasClass) {
-        this.hasClass = hasClass;
+    public FileQueryOptions withClass(ClassQueryOptions withClass) {
+        this.withClass = withClass;
         return this;
     }
 
-    public FileQueryOptions hasFunction(FunctionQueryOptions hasFunction) {
-        this.hasFunction = hasFunction;
+    public FileQueryOptions withType(TypeQueryOptions withType) {
+        this.withType = withType;
+        return this;
+    }
+
+    public FileQueryOptions withFunction(FunctionQueryOptions withFunction) {
+        this.withFunction = withFunction;
         return this;
     }
 
@@ -41,11 +47,15 @@ public class FileQueryOptions {
         return matchNamePattern;
     }
 
-    public ClassQueryOptions getHasClass() {
-        return hasClass;
+    public ClassQueryOptions getWithClass() {
+        return withClass;
     }
 
-    public FunctionQueryOptions getHasFunction() {
-        return hasFunction;
+    public TypeQueryOptions getWithType() {
+        return withType;
+    }
+
+    public FunctionQueryOptions getWithFunction() {
+        return withFunction;
     }
 }

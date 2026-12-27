@@ -4,16 +4,19 @@ Guidelines on functional architecture patterns, project structure constraints, a
 
 ## Codebase Architecture & Design Principles
 
-* **Functional & Modular**: The framework strictly adheres to a functional architecture. Avoid ES6 classes unless absolutely necessary (e.g., Error boundaries or matchers that specifically require it). Use Data Transfer Objects (DTOs) and pure functions.
-* **Internal Architecture Enforcement**: The project uses its own capabilities to enforce its structure. 
-  * Look at `packages/vitest-arch/test/architecture.test.ts`.
-  * **File Naming Constraint**: Functions must have a name matching their filename (e.g., `ruleBuilder` must live in `ruleBuilder.ts`).
-  * Shared abstractions must live in `src/core/shared/` and be prefixed with `sharedCheck`.
+- **Thick Rust Engine, Thin Functional Host SDKs**:
+  - Language-agnostic IR, workspace scanning, locators, cycle/slice solvers, layered architecture verification, and all rule checks live in Rust (`crates/archest-ir`, `crates/archest-frontend-api`, `crates/frontends/archest-lang-*`, `crates/archest-engine`).
+  - Host SDKs (`packages/core`, `jvm/archest-core-java`) are thin functional DTO/builder layers delegating query filtering and rule evaluation to native bindings (`archest-napi` and `archest-uniffi`). In `@archest/core`, `parseProject()` locators carry zero-copy Rust IR index handles (`_fileIndices`, `_itemRefs`) with lazy DTO materialization so rule assertions never serialize AST JSON unless `.files` / `.projectData` is explicitly read.
+- **Functional & Modular (TS)**: Avoid ES6 classes in TypeScript packages unless required by error boundaries. Use DTOs and pure functions.
+- **Internal Architecture Enforcement**:
+  - Enforced by `packages/vitest/test/architecture.test.ts`.
+  - **File Naming Constraint**: Top-level functions in `@archest/core` must match their filename (e.g., `locateTypes` lives in `src/declarations/locateTypes.ts`), and implementation files export at most 1 function.
 
 ---
 
 ## Testing Strategy
 
-* **Colocation**: All unit tests for the core logic must be colocated with their implementation (e.g., `locateClasses.test.ts` lives next to `locateClasses.ts` in `src/core/classes/`).
-* **Test Isolation**: The `testUtils.ts` file provides helpers like `createSourceFile` and `createMockProgram` for isolated unit testing. Avoid using `parseProject` for internal core unit tests, as it is heavy and meant for end-to-end usage.
-* **Test Exclusions**: The `tsconfig.json` explicitly excludes `src/**/*.test.ts`. This prevents test files from being evaluated by our internal architectural rules and keeps them out of the production npm bundle.
+- **Engine Conformance Tests**: Multi-language locator and rule parity tests live in `crates/archest-engine/tests/conformance.rs` and run via `cargo test --workspace --all-features`.
+- **Colocation (TS)**: Unit tests for `@archest/core` wrappers are colocated next to their implementation (e.g., `locateTypes.test.ts` next to `locateTypes.ts`).
+- **Test Isolation**: `testUtils.ts` provides `createSourceFile` and `createMockProgram` backed by in-memory `ArchestProject.fromSources(...)` (no disk I/O and no runtime `tsrs` dependency).
+- **Test Exclusions**: `packages/core/tsconfig.json` excludes `src/**/*.test.ts` and `src/testUtils.ts`.

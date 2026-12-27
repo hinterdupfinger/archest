@@ -17,6 +17,12 @@
 - [ProjectData](interfaces/ProjectData.md)
 - [PropertyData](interfaces/PropertyData.md)
 - [PropertyQueryOptions](interfaces/PropertyQueryOptions.md)
+- [TypeData](interfaces/TypeData.md)
+- [TypeQueryOptions](interfaces/TypeQueryOptions.md)
+
+## Type Aliases
+
+- [TypeKind](type-aliases/TypeKind.md)
 
 ## Functions
 

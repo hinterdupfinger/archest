@@ -1,6 +1,6 @@
 {
   "name": "@archest/core-rust",
-  "version": "1.0.6",
+  "version": "2.0.0",
   "private": true,
   "main": "index.js",
   "types": "index.d.ts",
@@ -10,25 +10,22 @@
     "*.node"
   ],
   "napi": {
-    "name": "core-rust",
-    "triples": {
-      "defaults": false,
-      "additional": [
-        "x86_64-apple-darwin",
-        "aarch64-apple-darwin",
-        "x86_64-pc-windows-msvc",
-        "aarch64-pc-windows-msvc",
-        "x86_64-unknown-linux-gnu",
-        "aarch64-unknown-linux-gnu"
-      ]
-    }
+    "binaryName": "core-rust",
+    "targets": [
+      "x86_64-apple-darwin",
+      "aarch64-apple-darwin",
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc",
+      "x86_64-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu"
+    ]
   },
   "scripts": {
-    "build": "napi build --platform --release",
-    "build:debug": "napi build --platform",
+    "build": "napi build --platform --release --manifest-path ../../crates/bindings/archest-napi/Cargo.toml --output-dir .",
+    "build:debug": "napi build --platform --manifest-path ../../crates/bindings/archest-napi/Cargo.toml --output-dir .",
     "artifacts": "napi artifacts"
   },
   "devDependencies": {
-    "@napi-rs/cli": "^2.18.4"
+    "@napi-rs/cli": "^3.13.0"
   }
 }

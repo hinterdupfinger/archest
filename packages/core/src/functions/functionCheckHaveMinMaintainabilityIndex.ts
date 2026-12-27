@@ -1,4 +1,4 @@
-import { sharedCheckHaveMinMaintainabilityIndex } from '../shared/sharedCheckHaveMinMaintainabilityIndex';
+import { nativeFunctionCheckHaveMinMaintainabilityIndex } from '@archest/core-rust';
 import type { RuleResult } from '../types';
 import type { FunctionLocatorData } from './types';
 
@@ -7,12 +7,20 @@ export function functionCheckHaveMinMaintainabilityIndex(
   min: number,
   isNot: boolean,
 ): RuleResult {
-  return sharedCheckHaveMinMaintainabilityIndex(
-    locator.functions,
-    (f) => f.name,
-    (f) => f.maintainability_index || 100,
-    'Function',
-    min,
-    isNot,
-  );
+  const res =
+    locator.archestProject && locator._itemRefs
+      ? locator.archestProject.checkFunctionsMinMi(
+          locator._itemRefs,
+          min,
+          !!isNot,
+        )
+      : nativeFunctionCheckHaveMinMaintainabilityIndex(
+          JSON.stringify(locator.functions),
+          min,
+          !!isNot,
+        );
+  return {
+    pass: res.pass,
+    message: () => res.message,
+  };
 }

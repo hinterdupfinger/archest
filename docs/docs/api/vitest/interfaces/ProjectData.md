@@ -6,7 +6,7 @@
 
 # Interface: ProjectData
 
-Defined in: core/dist/dto.d.ts:5
+Defined in: core/dist/dto.d.ts:9
 
 Represents the entire parsed project structure containing all analyzed files.
 This is the root node returned by the native Rust parser.
@@ -17,7 +17,7 @@ This is the root node returned by the native Rust parser.
 
 > **files**: [`FileData`](FileData.md)[]
 
-Defined in: core/dist/dto.d.ts:7
+Defined in: core/dist/dto.d.ts:11
 
 A list of all files that were successfully parsed in the project workspace.
 
@@ -27,6 +27,6 @@ A list of all files that were successfully parsed in the project workspace.
 
 > `optional` **projectRoot?**: `string`
 
-Defined in: core/dist/dto.d.ts:9
+Defined in: core/dist/dto.d.ts:13
 
 The root directory of the parsed project.

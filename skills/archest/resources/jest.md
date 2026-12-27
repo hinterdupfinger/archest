@@ -28,7 +28,7 @@ See a full template example in [JestArchitectureTest.ts](file:///Users/jonathan/
 
 ## API & Matchers Reference
 
-Matches the Vitest API options and Custom Matchers.
+Matches the Vitest API options (`getFiles`, `getTypes`, `getClasses`, `getFunctions`, `getProperties`, `getSlices`, `layeredArchitecture`) and Custom Matchers.
 *   `expect(files).toBeFreeOfCycles()`
 *   `expect(files).toDependOnFilesInFolder(folder)`
 *   `expect(files).toDependOnExternalModule(module)`

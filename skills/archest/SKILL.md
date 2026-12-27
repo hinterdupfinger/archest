@@ -48,7 +48,7 @@ Complete template test spec configurations are available in the `examples/` dire
 
 The returned project instance provides locators to isolate AST structures for rules matching:
 *   **Files**: Find files by folder path or matching file patterns.
-*   **Classes**: Match classes by folders, names, decorators, interface implementations, base classes, or modifiers.
+*   **Types & Classes**: Match language-independent types (`getTypes()` for `class`, `interface`, `enum`, `record`, `object`, `struct`, `trait`, `typeAlias`) or OOP classes (`getClasses()`) by folders, names, decorators/annotations, interface implementations, supertypes, or modifiers.
 *   **Functions**: Query standalone top-level functions or methods, testing return types, modifiers, and complexity.
 *   **Properties**: Track field-level details like read-only traits (e.g. `readonly` or `final`).
 *   **Slices & Layers**: Define macro-architectural slices using wildcards, detecting structural cycles or checking distance to the main sequence.
@@ -76,12 +76,12 @@ expect(domain).not.toDependOnFilesInFolder('infrastructure');
 ```java
 // JUnit 6:
 FileLocator domain = project.getFiles(new FileQueryOptions().inFolder("domain"));
-assertFalse(domain.getFiles().isEmpty(), "Counter-check: domain must contain files");
+assertFalse(domain.files().isEmpty(), "Counter-check: domain must contain files");
 ArchestAssertions.assertThat(domain).notToDependOnFilesInFolder("infrastructure");
 ```
 ```kotlin
 // Kotest:
-val domain = project.getFiles(FileQueryOptions(inFolder = "domain"))
+val domain = project.getFiles(FileQueryOptions().inFolder("domain"))
 domain.files.shouldNotBeEmpty() // Counter-check
 domain shouldNotDependOnFilesInFolder "infrastructure"
 ```

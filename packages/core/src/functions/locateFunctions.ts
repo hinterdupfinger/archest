@@ -1,40 +1,69 @@
+import {
+  type ArchestProject,
+  nativeLocateFunctionsIndices,
+} from '@archest/core-rust';
 import type { FunctionData, ProjectData } from '../dto';
-import { getCommonPrefix, isFileInFolder } from '../utils/paths';
+import { defineLazyLocatorProperties } from '../utils/defineLazyLocatorProperties';
+import { serializePattern } from '../utils/serializePattern';
 import type { FunctionLocatorData, FunctionQueryOptions } from './types';
 
 export function locateFunctions(
   functions: (FunctionData & { _filePath: string })[],
   projectData: ProjectData,
   options?: FunctionQueryOptions,
+  archestProject?: ArchestProject,
+  getProjectData?: () => ProjectData,
 ): FunctionLocatorData {
-  let filtered = functions;
+  const serializeFunctionQuery = (opts: FunctionQueryOptions): string =>
+    JSON.stringify({
+      inFolder: opts.inFolder,
+      matchNamePattern: opts.matchNamePattern
+        ? serializePattern(opts.matchNamePattern).source
+        : undefined,
+      isTopLevel: opts.isTopLevel,
+    });
 
-  if (options?.inFolder) {
-    const filePaths = functions.map((f) => f._filePath);
-    const projectRoot = projectData.projectRoot || getCommonPrefix(filePaths);
-    filtered = filtered.filter((f) =>
-      // biome-ignore lint/style/noNonNullAssertion: options.inFolder is checked in the outer if block
-      isFileInFolder(f._filePath, projectRoot, options.inFolder!),
+  if (archestProject) {
+    const queryJson = options ? serializeFunctionQuery(options) : undefined;
+    const itemRefs = archestProject.locateFunctionRefs(queryJson);
+    const result = {
+      type: 'FunctionLocator' as const,
+      functions: [] as (FunctionData & { _filePath: string })[],
+      projectData,
+    };
+    return defineLazyLocatorProperties(
+      result,
+      { archestProject, _itemRefs: itemRefs },
+      {
+        functions: () => {
+          const pd = getProjectData ? getProjectData() : projectData;
+          return itemRefs.map((ref) => ({
+            ...pd.files[ref.fileIdx].functions[ref.dtoIdx],
+            _filePath: pd.files[ref.fileIdx].path,
+          }));
+        },
+        projectData: () => (getProjectData ? getProjectData() : projectData),
+      },
     );
   }
 
-  if (options?.matchNamePattern) {
-    const regex =
-      typeof options.matchNamePattern === 'string'
-        ? new RegExp(options.matchNamePattern)
-        : options.matchNamePattern;
-    filtered = filtered.filter((f) => {
-      return f.name && regex.test(f.name);
-    });
+  if (!options) {
+    return {
+      type: 'FunctionLocator',
+      functions,
+      projectData,
+    };
   }
 
-  if (options?.isTopLevel) {
-    filtered = filtered.filter((f) => f.is_top_level);
-  }
+  const indices = nativeLocateFunctionsIndices(
+    JSON.stringify(functions),
+    projectData?.projectRoot,
+    serializeFunctionQuery(options),
+  );
 
   return {
     type: 'FunctionLocator',
-    functions: filtered,
+    functions: indices.map((idx) => functions[idx]),
     projectData,
   };
 }

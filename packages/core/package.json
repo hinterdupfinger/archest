@@ -1,6 +1,6 @@
 {
   "name": "@archest/core",
-  "version": "1.0.6",
+  "version": "2.0.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/hinterdupfinger/archest.git"
@@ -23,7 +23,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && tsrs -p tsconfig.json --emitDeclarationOnly",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -35,14 +35,9 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
-    "@types/node": "^25.9.5",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vite": "^8.2.2",
-    "vite-plugin-dts": "^5.1.0",
-    "vitest": "^5.0.0"
-  },
-  "peerDependencies": {
-    "typescript": "^5.x || ^6.x || ^7.x"
+    "@types/node": "^26.6.12",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@archest/core-rust": "workspace:*"

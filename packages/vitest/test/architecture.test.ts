@@ -14,7 +14,6 @@ describe('@archest/vitest', () => {
       'src/types.ts',
       'src/dto.ts',
       'src/index.ts',
-      'src/utils/paths.ts',
     ],
   });
 
@@ -58,10 +57,9 @@ describe('@archest/vitest', () => {
       const architecture = project
         .layeredArchitecture()
         .layer('Utils', 'utils')
-        .layer('Shared', 'shared')
         .layer(
           'Domains',
-          '(classes|files|functions|properties|slices|layers|metrics|project)',
+          '(classes|declarations|files|functions|properties|slices|layers|project)',
         )
         .layer('Root', 'src'); // src/index.ts is just under src
 
@@ -69,13 +67,6 @@ describe('@archest/vitest', () => {
       expect(
         architecture
           .whereLayer('Utils')
-          .shouldOnlyBeAccessedBy('Shared', 'Domains', 'Root'),
-      ).toPass();
-
-      // Shared should only be accessed by Domains and above
-      expect(
-        architecture
-          .whereLayer('Shared')
           .shouldOnlyBeAccessedBy('Domains', 'Root'),
       ).toPass();
 
@@ -89,19 +80,16 @@ describe('@archest/vitest', () => {
   describe('Structural Metrics', () => {
     it('core files should have a reasonable cyclomatic complexity', () => {
       const coreFiles = project.getFiles();
-      // The max complexity is arbitrary for this test, but 200 should pass
       expect(coreFiles).toHaveMaxCyclomaticComplexity(200);
     });
 
     it('core files should have a minimum maintainability index', () => {
       const coreFiles = project.getFiles();
-      // A minimum index of 5 should pass for our small files
       expect(coreFiles).toHaveMinMaintainabilityIndex(5);
     });
 
     it('slices should maintain a reasonable distance from the main sequence', () => {
       const slices = project.getSlices('src/*');
-      // Distance is between 0 and 1, we expect a reasonable balance <= 1.0 for functional code
       expect(slices).toHaveMaxDistanceFromMainSequence(1.0);
     });
   });
@@ -115,7 +103,6 @@ describe('@archest/vitest', () => {
     });
 
     it('files should have a maximum of 1 exported function', () => {
-      // Exclude index.ts, types.ts, and testUtils.ts which have different export rules
       const implementationFiles = project.getFiles({
         matchNamePattern: /^(?!.*(types|index|testUtils|dto)\.ts$).*\.ts$/,
       });
@@ -123,20 +110,12 @@ describe('@archest/vitest', () => {
     });
   });
 
-  describe('Shared Abstraction Layer', () => {
-    it('shared abstraction functions should be prefixed with sharedCheck', () => {
-      const sharedFunctions = project.getFunctions({
-        inFolder: 'src/shared',
-        isTopLevel: true,
+  describe('Universal Type Declarations (getTypes)', () => {
+    it('exported locator and query interfaces should have export modifier', () => {
+      const coreInterfaces = project.getTypes({
+        kind: 'interface',
       });
-      expect(sharedFunctions).toMatchNamePattern(/^sharedCheck/);
-    });
-
-    it('shared abstraction files should not depend on domain logic', () => {
-      const sharedFiles = project.getFiles({ inFolder: 'src/shared' });
-      expect(sharedFiles).not.toDependOnFilesInFolder('classes');
-      expect(sharedFiles).not.toDependOnFilesInFolder('functions');
-      expect(sharedFiles).not.toDependOnFilesInFolder('files');
+      expect(coreInterfaces).toHaveModifier('export');
     });
   });
 });

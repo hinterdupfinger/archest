@@ -15,13 +15,13 @@ class KotestArchitectureSpec : StringSpec({
         // 1. Files in domain should not depend on infrastructure (with counter-checks)
         val domain = project.getFiles(FileQueryOptions().inFolder("domain"))
         val infra = project.getFiles(FileQueryOptions().inFolder("infrastructure"))
-        domain.files.shouldNotBeEmpty()
-        infra.files.shouldNotBeEmpty()
+        domain.files().shouldNotBeEmpty()
+        infra.files().shouldNotBeEmpty()
         domain shouldNotDependOnFilesInFolder "infrastructure"
 
         // 2. Class naming rules (with counter-check)
         val services = project.getClasses(ClassQueryOptions().inFolder("services"))
-        services.classes.shouldNotBeEmpty()
+        services.classes().shouldNotBeEmpty()
         services shouldMatchNamePattern ".*Service$"
 
         // 3. Layered architecture validation
@@ -30,7 +30,7 @@ class KotestArchitectureSpec : StringSpec({
             .layer("Services", "services")
             .layer("Controllers", "controllers")
 
-        layered.whereLayer("Domain").shouldNotAccessAnyLayer()
+        layered.whereLayer("Controllers").shouldNotBeAccessedByAnyLayer()
         layered.whereLayer("Services").shouldOnlyBeAccessedBy("Controllers")
 
         layered.shouldPass()

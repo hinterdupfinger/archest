@@ -8,16 +8,16 @@
 
 > **parseProject**(`options?`): `object`
 
-Defined in: core/dist/project/parseProject.d.ts:39
+Defined in: core/dist/project/parseProject.d.ts:28
 
 The primary entry point for Archest. Parses a TypeScript or JavaScript project into a searchable
-Abstract Syntax Tree (AST) using the high-performance native Rust engine.
+Abstract Syntax Tree (AST) using the native Rust engine and native `tsconfig.json` resolution.
 
 ## Parameters
 
 ### options?
 
-[`ParseProjectOptions`](../interfaces/ParseProjectOptions.md)
+`string` \| [`ParseProjectOptions`](../interfaces/ParseProjectOptions.md)
 
 Optional configuration for locating the tsconfig and filtering files.
 
@@ -97,6 +97,20 @@ A fluent API object containing Locators used to query the project's architecture
 
 `SliceLocatorData`
 
+### getTypes
+
+> **getTypes**: (`queryOptions?`) => `TypeLocatorData`
+
+#### Parameters
+
+##### queryOptions?
+
+[`TypeQueryOptions`](../interfaces/TypeQueryOptions.md)
+
+#### Returns
+
+`TypeLocatorData`
+
 ### layeredArchitecture
 
 > **layeredArchitecture**: () => `object`
@@ -173,17 +187,4 @@ A fluent API object containing Locators used to query the project's architecture
 
 ### projectData
 
-> **projectData**: [`ProjectData`](../interfaces/ProjectData.md)
-
-## Example
-
-```typescript
-import { parseProject } from '@archest/vitest';
-
-const project = parseProject({
-  include: ['src/domain/**/*.ts'],
-  exclude: ['**/*.test.ts']
-});
-
-const domainFiles = project.getFiles();
-```
+> `readonly` **projectData**: [`ProjectData`](../interfaces/ProjectData.md)

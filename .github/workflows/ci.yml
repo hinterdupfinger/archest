@@ -5,7 +5,7 @@ on:
     branches:
       - main
     tags:
-      - 'v*'
+      - "v*"
   workflow_dispatch:
 
 permissions:
@@ -29,35 +29,31 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 8
+        uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 25
-          cache: 'pnpm'
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install
 
-      - name: Build native module
-        run: pnpm --filter @archest/core-rust build
-
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Build JVM dynamic library
-        run: cargo build --release -p archest-jvm
-        working-directory: packages/core-rust
+      - name: Build native module
+        run: pnpm --filter @archest/core-rust build
+
+      - name: Build UniFFI dynamic library (JVM)
+        run: cargo build --release -p archest-uniffi --no-default-features --features lang-jvm
 
       - name: Build UniFFI bindgen and generate Kotlin bindings (Linux only)
         if: runner.os == 'Linux'
         run: |
-          cargo build --release -p archest-jvm --bin uniffi-bindgen
-          ./target/release/uniffi-bindgen generate --library target/release/libarchest_jvm.so --language kotlin --out-dir target/release
-        working-directory: packages/core-rust
+          cargo build --release -p archest-uniffi --bin uniffi-bindgen --no-default-features --features lang-jvm
+          ./target/release/uniffi-bindgen generate --library target/release/libarchest_uniffi.so --language kotlin --out-dir target/release
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
@@ -65,12 +61,12 @@ jobs:
           name: native-bindings-${{ runner.os }}
           path: |
             packages/core-rust/*.node
-            packages/core-rust/target/release/libarchest_jvm.*
-            packages/core-rust/target/release/archest_jvm.*
-            packages/core-rust/target/release/deps/libarchest_jvm.*
-            packages/core-rust/target/release/deps/archest_jvm.*
-            packages/core-rust/target/release/uniffi-bindgen
-            packages/core-rust/target/release/uniffi/**
+            target/release/libarchest_uniffi.*
+            target/release/archest_uniffi.*
+            target/release/deps/libarchest_uniffi.*
+            target/release/deps/archest_uniffi.*
+            target/release/uniffi-bindgen
+            target/release/uniffi/**
           if-no-files-found: warn
 
   test:
@@ -81,18 +77,24 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 8
+        uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 25
-          cache: 'pnpm'
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run Rust Clippy and workspace tests
+        run: |
+          cargo clippy --workspace --all-targets --all-features -- -D warnings
+          cargo test --workspace --all-features
 
       - name: Build package
         run: pnpm build
@@ -114,8 +116,8 @@ jobs:
       - name: Set up JDK 26
         uses: actions/setup-java@v4
         with:
-          distribution: 'oracle'
-          java-version: '26'
+          distribution: "oracle"
+          java-version: "26"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -124,14 +126,14 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: native-bindings-Linux
-          path: packages/core-rust
+          path: .
 
       - name: Setup UniFFI bindings
         run: |
-          chmod +x packages/core-rust/target/release/uniffi-bindgen || true
-          if [ -d packages/core-rust/target/release/uniffi ]; then
-            mkdir -p jvm/archest-core-java/src/main/kotlin
-            cp -r packages/core-rust/target/release/uniffi jvm/archest-core-java/src/main/kotlin/
+          chmod +x target/release/uniffi-bindgen || true
+          if [ -d target/release/uniffi ]; then
+            mkdir -p jvm/archest-core-java/build/generated/source/uniffi/main/kotlin
+            cp -r target/release/uniffi jvm/archest-core-java/build/generated/source/uniffi/main/kotlin/
           fi
 
       - name: Run JVM tests
@@ -148,16 +150,14 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 8
+        uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 25
-          registry-url: 'https://registry.npmjs.org'
-          cache: 'pnpm'
+          registry-url: "https://registry.npmjs.org"
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install
@@ -167,7 +167,7 @@ jobs:
         with:
           pattern: native-bindings-*
           merge-multiple: true
-          path: packages/core-rust
+          path: .
 
       - name: Build package
         run: pnpm build
@@ -192,8 +192,8 @@ jobs:
       - name: Set up JDK 26
         uses: actions/setup-java@v4
         with:
-          distribution: 'oracle'
-          java-version: '26'
+          distribution: "oracle"
+          java-version: "26"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -203,14 +203,14 @@ jobs:
         with:
           pattern: native-bindings-*
           merge-multiple: true
-          path: packages/core-rust
+          path: .
 
       - name: Setup UniFFI bindings
         run: |
-          chmod +x packages/core-rust/target/release/uniffi-bindgen || true
-          if [ -d packages/core-rust/target/release/uniffi ]; then
-            mkdir -p jvm/archest-core-java/src/main/kotlin
-            cp -r packages/core-rust/target/release/uniffi jvm/archest-core-java/src/main/kotlin/
+          chmod +x target/release/uniffi-bindgen || true
+          if [ -d target/release/uniffi ]; then
+            mkdir -p jvm/archest-core-java/build/generated/source/uniffi/main/kotlin
+            cp -r target/release/uniffi jvm/archest-core-java/build/generated/source/uniffi/main/kotlin/
           fi
 
       - name: Publish JVM packages to GitHub Packages
@@ -232,18 +232,22 @@ jobs:
           fetch-depth: 0
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 8
+        uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 25
-          cache: 'pnpm'
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build native module
+        run: pnpm --filter @archest/core-rust build
 
       - name: Build core package
         run: pnpm --filter @archest/core build

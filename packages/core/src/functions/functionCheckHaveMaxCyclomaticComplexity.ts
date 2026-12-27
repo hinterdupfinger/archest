@@ -1,4 +1,4 @@
-import { sharedCheckHaveMaxCyclomaticComplexity } from '../shared/sharedCheckHaveMaxCyclomaticComplexity';
+import { nativeFunctionCheckHaveMaxCyclomaticComplexity } from '@archest/core-rust';
 import type { RuleResult } from '../types';
 import type { FunctionLocatorData } from './types';
 
@@ -7,12 +7,20 @@ export function functionCheckHaveMaxCyclomaticComplexity(
   max: number,
   isNot: boolean,
 ): RuleResult {
-  return sharedCheckHaveMaxCyclomaticComplexity(
-    locator.functions,
-    (f) => f.name,
-    (f) => f.cyclomatic_complexity || 0,
-    'Function',
-    max,
-    isNot,
-  );
+  const res =
+    locator.archestProject && locator._itemRefs
+      ? locator.archestProject.checkFunctionsMaxComplexity(
+          locator._itemRefs,
+          max,
+          !!isNot,
+        )
+      : nativeFunctionCheckHaveMaxCyclomaticComplexity(
+          JSON.stringify(locator.functions),
+          max,
+          !!isNot,
+        );
+  return {
+    pass: res.pass,
+    message: () => res.message,
+  };
 }

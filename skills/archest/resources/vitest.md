@@ -34,7 +34,8 @@ See a full template example in [VitestArchitectureTest.ts](file:///Users/jonatha
 ## API & Matchers Reference
 
 ### Query Options
-*   `project.getFiles({ inFolder, matchNamePattern })`
+*   `project.getFiles({ inFolder, matchNamePattern, withClass, withType, withFunction })`
+*   `project.getTypes({ kind, inFolder, matchNamePattern, withDecorator, extending, implementing, havingModifier })`
 *   `project.getClasses({ inFolder, matchNamePattern, withDecorator, extending, implementing, havingModifier })`
 *   `project.getFunctions({ inFolder, matchNamePattern, isTopLevel })`
 *   `project.getProperties({ inFolder, matchNamePattern })`

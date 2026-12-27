@@ -1,23 +1,45 @@
 import { ArchestProject } from '@archest/core-rust';
-import * as ts from 'typescript';
 
-import type { ClassData, FunctionData, ProjectData, PropertyData } from './dto';
+import type {
+  ClassData,
+  FileData,
+  FunctionData,
+  ProjectData,
+  PropertyData,
+  TypeData,
+} from './dto';
+
+export interface MockSourceFile {
+  fileName: string;
+  fileData: FileData;
+}
 
 export function createSourceFile(
   code: string,
   fileName = 'test.ts',
-): ts.SourceFile {
-  return ts.createSourceFile(fileName, code, ts.ScriptTarget.Latest, true);
+): MockSourceFile {
+  const project = ArchestProject.fromSources([
+    { path: fileName, content: code },
+  ]);
+  const parsed: ProjectData = JSON.parse(project.projectData());
+  const fileData: FileData = parsed.files[0] ?? {
+    path: fileName,
+    classes: [],
+    types: [],
+    functions: [],
+    properties: [],
+    dependencies: [],
+    external_dependencies: [],
+  };
+  return {
+    fileName,
+    fileData,
+  };
 }
 
-export function createMockProgram(sourceFiles: ts.SourceFile[]): ProjectData {
+export function createMockProgram(sourceFiles: MockSourceFile[]): ProjectData {
   return {
-    files: sourceFiles.map((sf) => ({
-      path: sf.fileName,
-      classes: getClasses(sf),
-      functions: getFunctions(sf),
-      properties: getProperties(sf),
-    })),
+    files: sourceFiles.map((sf) => sf.fileData),
   };
 }
 
@@ -28,131 +50,37 @@ export function createMockArchestProject(
 }
 
 export function getClasses(
-  sourceFile: ts.SourceFile,
+  sourceFile: MockSourceFile,
 ): (ClassData & { _filePath: string })[] {
-  const classes: (ClassData & { _filePath: string })[] = [];
-  ts.forEachChild(sourceFile, (node) => {
-    if (ts.isClassDeclaration(node)) {
-      let extendsName: string | null = null;
-      const implementsNames: string[] = [];
-      if (node.heritageClauses) {
-        for (const clause of node.heritageClauses) {
-          if (clause.token === ts.SyntaxKind.ExtendsKeyword) {
-            for (const t of clause.types) {
-              if (ts.isIdentifier(t.expression))
-                extendsName = t.expression.text;
-            }
-          }
-          if (clause.token === ts.SyntaxKind.ImplementsKeyword) {
-            for (const t of clause.types) {
-              if (ts.isIdentifier(t.expression))
-                implementsNames.push(t.expression.text);
-            }
-          }
-        }
-      }
+  return (sourceFile.fileData.classes || []).map((cls) => ({
+    ...cls,
+    _filePath: sourceFile.fileName,
+  }));
+}
 
-      const decorators: string[] = [];
-      if (ts.canHaveDecorators(node)) {
-        const decs = ts.getDecorators(node);
-        if (decs) {
-          for (const d of decs) {
-            if (ts.isIdentifier(d.expression))
-              decorators.push(d.expression.text);
-            else if (
-              ts.isCallExpression(d.expression) &&
-              ts.isIdentifier(d.expression.expression)
-            )
-              decorators.push(d.expression.expression.text);
-          }
-        }
-      }
-
-      classes.push({
-        name: node.name?.text || null,
-        is_exported: ts.canHaveModifiers(node)
-          ? ts
-              .getModifiers(node)
-              ?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) || false
-          : false,
-        is_default: ts.canHaveModifiers(node)
-          ? ts
-              .getModifiers(node)
-              ?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword) || false
-          : false,
-        is_abstract: ts.canHaveModifiers(node)
-          ? ts
-              .getModifiers(node)
-              ?.some((m) => m.kind === ts.SyntaxKind.AbstractKeyword) || false
-          : false,
-        extends: extendsName,
-        implements: implementsNames,
-        decorators,
-        _filePath: sourceFile.fileName,
-      });
-    }
-  });
-  return classes;
+export function getTypes(
+  sourceFile: MockSourceFile,
+): (TypeData & { _filePath: string })[] {
+  return (sourceFile.fileData.types || []).map((ty) => ({
+    ...ty,
+    _filePath: sourceFile.fileName,
+  }));
 }
 
 export function getFunctions(
-  sourceFile: ts.SourceFile,
+  sourceFile: MockSourceFile,
 ): (FunctionData & { _filePath: string })[] {
-  const functions: (FunctionData & { _filePath: string })[] = [];
-  ts.forEachChild(sourceFile, (node) => {
-    if (
-      ts.isFunctionDeclaration(node) ||
-      ts.isMethodDeclaration(node) ||
-      ts.isArrowFunction(node)
-    ) {
-      let name: string | null = null;
-      if (ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)) {
-        name = node.name?.getText() || null;
-      }
-
-      functions.push({
-        name,
-        is_exported: ts.canHaveModifiers(node)
-          ? ts
-              .getModifiers(node)
-              ?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) || false
-          : false,
-        is_async: ts.canHaveModifiers(node)
-          ? ts
-              .getModifiers(node)
-              ?.some((m) => m.kind === ts.SyntaxKind.AsyncKeyword) || false
-          : false,
-        is_top_level: true,
-        // biome-ignore lint/suspicious/noExplicitAny: Mocking typescript node types for tests
-        has_explicit_return_type: !!(node as any).type,
-        _filePath: sourceFile.fileName,
-      });
-    }
-  });
-  return functions;
+  return (sourceFile.fileData.functions || []).map((fn) => ({
+    ...fn,
+    _filePath: sourceFile.fileName,
+  }));
 }
 
 export function getProperties(
-  sourceFile: ts.SourceFile,
+  sourceFile: MockSourceFile,
 ): (PropertyData & { _filePath: string })[] {
-  const properties: (PropertyData & { _filePath: string })[] = [];
-  ts.forEachChild(sourceFile, (node) => {
-    if (ts.isClassDeclaration(node)) {
-      node.members.forEach((member) => {
-        if (ts.isPropertyDeclaration(member)) {
-          properties.push({
-            name: member.name.getText(),
-            is_readonly: ts.canHaveModifiers(member)
-              ? ts
-                  .getModifiers(member)
-                  ?.some((m) => m.kind === ts.SyntaxKind.ReadonlyKeyword) ||
-                false
-              : false,
-            _filePath: sourceFile.fileName,
-          });
-        }
-      });
-    }
-  });
-  return properties;
+  return (sourceFile.fileData.properties || []).map((prop) => ({
+    ...prop,
+    _filePath: sourceFile.fileName,
+  }));
 }

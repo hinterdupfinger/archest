@@ -1,9 +1,12 @@
+import type { ArchestProject, NapiItemRef } from '@archest/core-rust';
 import type { ClassData, ProjectData } from '../dto';
 
 export interface ClassLocatorData {
   type: 'ClassLocator';
   classes: (ClassData & { _filePath: string })[];
   projectData: ProjectData;
+  archestProject?: ArchestProject;
+  _itemRefs?: NapiItemRef[];
 }
 
 /**

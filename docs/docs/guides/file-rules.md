@@ -17,23 +17,44 @@ File-level rules allow you to query your project files and assert rules about th
 <TabItem value="ts" label="TypeScript / JS">
 
 Start by calling `project.getFiles(options)`. You can filter files using the `FileQueryOptions` object:
-*   **`inFolder`**: Finds files whose absolute path includes the exact folder (e.g. `'services'`).
-*   **`matchNamePattern`**: Restricts the query to files whose name matches the given pattern (string or RegExp).
+
+-   **`inFolder`**: Finds files whose path includes the target folder segment (e.g. `'services'`).
+-   **`matchNamePattern`**: Restricts the query to files whose path matches the given pattern (string or RegExp).
+-   **`withType`**: Restricts the query to files containing at least one type declaration matching a `TypeQueryOptions` filter (e.g. `{ kind: 'interface' }`).
+-   **`withClass`**: Restricts the query to files containing at least one class matching a `ClassQueryOptions` filter.
+-   **`withFunction`**: Restricts the query to files containing at least one function matching a `FunctionQueryOptions` filter.
 
 ```typescript
 const serviceFiles = project.getFiles({ inFolder: 'services' });
 const indexFiles = project.getFiles({ matchNamePattern: /.*\/index\.ts$/ });
+const controllerFiles = project.getFiles({
+  withClass: { withDecorator: 'Controller' },
+});
 ```
 
 </TabItem>
-<TabItem value="jvm" label="JVM (Java / Kotlin)">
+<TabItem value="junit6" label="JUnit 6 (Java)">
+
+Query files from `ArchestProject` using `getFiles()` and optional `FileQueryOptions`:
+
+```java
+FileLocator serviceFiles = project.getFiles(new FileQueryOptions().inFolder("services"));
+FileLocator controllerFiles = project.getFiles(
+    new FileQueryOptions().withClass(new ClassQueryOptions().matchNamePattern(".*Controller$"))
+);
+```
+
+</TabItem>
+<TabItem value="kotest" label="Kotest (Kotlin DSL)">
 
 Query files from `ArchestProject` using `getFiles()` and optional `FileQueryOptions`:
 
 ```kotlin
-// In Kotlin / Java
 val serviceFiles = project.getFiles(FileQueryOptions().inFolder("services"))
 val indexFiles = project.getFiles(FileQueryOptions().matchNamePattern(".*Index\\.kt"))
+val controllerFiles = project.getFiles(
+    FileQueryOptions().withClass(ClassQueryOptions().matchNamePattern(".*Controller$"))
+)
 ```
 
 </TabItem>
@@ -63,7 +84,9 @@ const controllers = project.getFiles({ inFolder: 'controllers' });
 expect(controllers).toDependOnFilesInFolder('services');
 
 // Ensure files outside src/graphql/ do not import 'gql-tada'
-const nonGraphqlFiles = project.getFiles({ matchNamePattern: /^(?!.*\/graphql\/).*/ });
+const nonGraphqlFiles = project.getFiles({
+  matchNamePattern: /^(?!.*\/graphql\/).*/,
+});
 expect(nonGraphqlFiles).not.toDependOnExternalModule('gql-tada');
 ```
 
@@ -193,27 +216,27 @@ coreFiles shouldHaveMaxExportedFunctions 1
 
 ## Available Matchers
 
-*   **TypeScript / JS**:
-    *   `.toDependOnFilesInFolder(folder: string)`
-    *   `.toDependOnExternalModule(moduleName: string | RegExp)`
-    *   `.toBeFreeOfCycles()`
-    *   `.toMatchNamePattern(pattern: string | RegExp)`
-    *   `.toHaveMaxExportedFunctions(max: number)`
-    *   `.toHaveMaxCyclomaticComplexity(max: number)`
-    *   `.toHaveMinMaintainabilityIndex(min: number)`
-*   **JVM (JUnit 6 / Kotest)**:
-    *   `.toDependOnFilesInFolder(String)` / `shouldDependOnFilesInFolder`
-    *   `.toDependOnExternalModule(String)` / `shouldDependOnExternalModule`
-    *   `.toBeFreeOfCycles()` / `shouldBeFreeOfCycles()`
-    *   `.toMatchNamePattern(String)` / `shouldMatchNamePattern`
-    *   `.toHaveMaxExportedFunctions(long)` / `shouldHaveMaxExportedFunctions`
-    *   `.toHaveMaxCyclomaticComplexity(long)` / `shouldHaveMaxCyclomaticComplexity`
-    *   `.toHaveMinMaintainabilityIndex(long)` / `shouldHaveMinMaintainabilityIndex`
+-   **TypeScript / JS**:
+    -   `.toDependOnFilesInFolder(folder: string)`
+    -   `.toDependOnExternalModule(moduleName: string | RegExp)`
+    -   `.toBeFreeOfCycles()`
+    -   `.toMatchNamePattern(pattern: string | RegExp)`
+    -   `.toHaveMaxExportedFunctions(max: number)`
+    -   `.toHaveMaxCyclomaticComplexity(max: number)`
+    -   `.toHaveMinMaintainabilityIndex(min: number)`
+-   **JVM (JUnit 6 / Kotest)**:
+    -   `.toDependOnFilesInFolder(String)` / `shouldDependOnFilesInFolder`
+    -   `.toDependOnExternalModule(String)` / `shouldDependOnExternalModule`
+    -   `.toBeFreeOfCycles()` / `shouldBeFreeOfCycles()`
+    -   `.toMatchNamePattern(String)` / `shouldMatchNamePattern`
+    -   `.toHaveMaxExportedFunctions(long)` / `shouldHaveMaxExportedFunctions`
+    -   `.toHaveMaxCyclomaticComplexity(long)` / `shouldHaveMaxCyclomaticComplexity`
+    -   `.toHaveMinMaintainabilityIndex(long)` / `shouldHaveMinMaintainabilityIndex`
 
 :::warning[Gotcha: External Libraries]
 In JavaScript/TypeScript, `toDependOnFilesInFolder` ignores external library imports (`node_modules`). It is strictly used for checking internal project directory dependencies. To assert dependencies on external packages, use `toDependOnExternalModule`.
 :::
 
 :::danger[Anti-Pattern: Massive Cycle Checks]
-Running `.toBeFreeOfCycles()` on the *entire* codebase can be slow on large monorepos because it calculates a global directed graph. Prefer running cycle checks on specific domain bounds (e.g. `project.getFiles({ inFolder: 'domainA' }).toBeFreeOfCycles()`).
+Running `.toBeFreeOfCycles()` on the _entire_ codebase can be slow on large monorepos because it calculates a global directed graph. Prefer running cycle checks on specific domain bounds (e.g. `project.getFiles({ inFolder: 'domainA' }).toBeFreeOfCycles()`).
 :::

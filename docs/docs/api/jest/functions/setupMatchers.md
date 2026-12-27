@@ -8,13 +8,12 @@
 
 > **setupMatchers**(): `void`
 
-Defined in: [jest/src/matchers/index.ts:47](https://github.com/hinterdupfinger/archest/blob/8e27924376bf3372ef4be5641134f438dd495772/packages/jest/src/matchers/index.ts#L47)
+Defined in: [jest/src/matchers/index.ts:19](https://github.com/hinterdupfinger/archest/blob/7be35e9dd3c2ac55286ddf0c8e66cb3bf6c17414/packages/jest/src/matchers/index.ts#L19)
 
 Registers all Archest custom matchers (e.g., `toResideInFolder`, `toHaveModifier`)
-with the global Vitest `expect` instance.
+with Jest's global `expect` instance.
 
-This function must be called exactly once before any architectural tests are run.
-The standard way to do this is to add it to a Vitest setup file.
+Call this function once before running architectural tests (typically via `setupFilesAfterEnv`).
 
 ## Returns
 

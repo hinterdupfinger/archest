@@ -1,0 +1,12 @@
+[package]
+name = "archest-lang-jvm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+archest-ir = { workspace = true }
+archest-frontend-api = { workspace = true }
+tree-sitter = { workspace = true }
+tree-sitter-java = { workspace = true }
+tree-sitter-kotlin-ng = { workspace = true }

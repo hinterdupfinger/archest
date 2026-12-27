@@ -48,4 +48,4 @@ packages/core-rust/index.d.ts
 jvm/.gradle/
 jvm/.kotlin/
 jvm/**/build/
-jvm/archest-core-java/src/main/kotlin/uniffi/archest_jvm/
+jvm/archest-core-java/src/main/kotlin/uniffi/

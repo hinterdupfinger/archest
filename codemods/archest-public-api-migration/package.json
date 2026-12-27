@@ -1,0 +1,21 @@
+{
+  "name": "archest-public-api-migration",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Migrate Archest TypeScript/JavaScript and JVM (Java/Kotlin) codebases to the updated public API",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/workflow.test.ts",
+    "validate": "codemod workflow validate -w src/workflow.ts",
+    "check-types": "tsrs --noEmit -p tsconfig.json && tsrs --noEmit -p tests/tsconfig.json"
+  },
+  "dependencies": {
+    "codemod": "^2.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

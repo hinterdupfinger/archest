@@ -64,6 +64,10 @@ public class ArchestJunitTest {
         ClassLocator repoClasses = project.getClasses(new ClassQueryOptions().matchNamePattern(".*Repository"));
         ArchestAssertions.assertThat(repoClasses).notToHaveModifier("abstract");
 
+        // 2b. TypeLocator assertions
+        TypeLocator recordTypes = project.getTypes(new TypeQueryOptions().kind("record"));
+        ArchestAssertions.assertThat(recordTypes).toResideInFolder("core");
+
         // 3. FunctionLocator assertions
         FunctionLocator functionLocator = project.getFunctions(new FunctionQueryOptions().matchNamePattern("^locate.*"));
         assertNotNull(functionLocator);

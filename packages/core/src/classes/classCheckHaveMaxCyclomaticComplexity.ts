@@ -1,4 +1,4 @@
-import { sharedCheckHaveMaxCyclomaticComplexity } from '../shared/sharedCheckHaveMaxCyclomaticComplexity';
+import { nativeTypeCheckHaveMaxCyclomaticComplexity } from '@archest/core-rust';
 import type { RuleResult } from '../types';
 import type { ClassLocatorData } from './types';
 
@@ -7,12 +7,23 @@ export function classCheckHaveMaxCyclomaticComplexity(
   max: number,
   isNot: boolean,
 ): RuleResult {
-  return sharedCheckHaveMaxCyclomaticComplexity(
-    locator.classes,
-    (c) => c.name,
-    (c) => c.cyclomatic_complexity || 0,
-    'Class',
-    max,
-    isNot,
-  );
+  const res =
+    locator.archestProject && locator._itemRefs
+      ? locator.archestProject.checkTypesMaxComplexity(
+          locator._itemRefs,
+          'Class',
+          max,
+          !!isNot,
+        )
+      : nativeTypeCheckHaveMaxCyclomaticComplexity(
+          JSON.stringify(locator.classes),
+          true,
+          'Class',
+          max,
+          !!isNot,
+        );
+  return {
+    pass: res.pass,
+    message: () => res.message,
+  };
 }

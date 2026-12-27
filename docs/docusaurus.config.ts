@@ -6,8 +6,8 @@ import { themes as prismThemes } from 'prism-react-renderer';
 
 const config: Config = {
   title: 'archest',
-  tagline: 'Architecture testing for Vitest',
-  favicon: 'img/favicon.ico',
+  tagline: 'Architecture testing for Vitest, Jest, JUnit 6, and Kotest',
+  favicon: 'img/favicon.svg',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
@@ -54,15 +54,14 @@ const config: Config = {
   ],
 
   themeConfig: {
-    // Replace with your project's social card
-    image: 'img/docusaurus-social-card.jpg',
+    image: 'img/archest.png',
     colorMode: {
       respectPrefersColorScheme: true,
     },
     announcementBar: {
       id: 'support_us',
       content:
-        '⭐️ If you like Archest, give it a star on <a target="_blank" rel="noopener noreferrer" href="https://github.com/hinterdupfinger/archest">GitHub</a>! ⭐️',
+        'If you find Archest useful, star the project on <a target="_blank" rel="noopener noreferrer" href="https://github.com/hinterdupfinger/archest">GitHub</a>.',
       backgroundColor: '#f6ae2d',
       textColor: '#091e05',
       isCloseable: true,

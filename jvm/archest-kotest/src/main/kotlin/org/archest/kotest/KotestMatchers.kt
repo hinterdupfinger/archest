@@ -14,22 +14,22 @@ fun FileLocator.shouldNotBeFreeOfCycles() {
 }
 
 infix fun FileLocator.shouldDependOnFilesInFolder(folder: String) {
-    val res = RuleChecks.checkDependOnFilesInFolder(this, folder, false)
+    val res = RuleChecks.fileCheckDependOnFilesInFolder(this, folder, false)
     if (!res.pass()) throw java.lang.AssertionError(res.message())
 }
 
 infix fun FileLocator.shouldNotDependOnFilesInFolder(folder: String) {
-    val res = RuleChecks.checkDependOnFilesInFolder(this, folder, true)
+    val res = RuleChecks.fileCheckDependOnFilesInFolder(this, folder, true)
     if (!res.pass()) throw java.lang.AssertionError(res.message())
 }
 
 infix fun FileLocator.shouldDependOnExternalModule(pattern: String) {
-    val res = RuleChecks.checkDependOnExternalModule(this, pattern, false)
+    val res = RuleChecks.fileCheckDependOnExternalModule(this, pattern, false)
     if (!res.pass()) throw java.lang.AssertionError(res.message())
 }
 
 infix fun FileLocator.shouldNotDependOnExternalModule(pattern: String) {
-    val res = RuleChecks.checkDependOnExternalModule(this, pattern, true)
+    val res = RuleChecks.fileCheckDependOnExternalModule(this, pattern, true)
     if (!res.pass()) throw java.lang.AssertionError(res.message())
 }
 
@@ -146,6 +146,78 @@ fun ClassLocator.shouldNotHaveNameMatchingFileName() {
 }
 
 
+// TypeLocator Matchers
+infix fun TypeLocator.shouldResideInFolder(folder: String) {
+    val res = RuleChecks.typeCheckResideInFolder(this, folder, false)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+infix fun TypeLocator.shouldNotResideInFolder(folder: String) {
+    val res = RuleChecks.typeCheckResideInFolder(this, folder, true)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+infix fun TypeLocator.shouldHaveModifier(modifier: String) {
+    val res = RuleChecks.typeCheckHaveModifier(this, modifier, false)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+infix fun TypeLocator.shouldNotHaveModifier(modifier: String) {
+    val res = RuleChecks.typeCheckHaveModifier(this, modifier, true)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+infix fun TypeLocator.shouldExtendClass(baseName: String) {
+    val res = RuleChecks.typeCheckExtendClass(this, baseName, false)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+infix fun TypeLocator.shouldNotExtendClass(baseName: String) {
+    val res = RuleChecks.typeCheckExtendClass(this, baseName, true)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+infix fun TypeLocator.shouldImplementInterface(interfaceName: String) {
+    val res = RuleChecks.typeCheckImplementInterface(this, interfaceName, false)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+infix fun TypeLocator.shouldNotImplementInterface(interfaceName: String) {
+    val res = RuleChecks.typeCheckImplementInterface(this, interfaceName, true)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+infix fun TypeLocator.shouldMatchNamePattern(pattern: String) {
+    val res = RuleChecks.typeCheckMatchNamePattern(this, pattern, false)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+infix fun TypeLocator.shouldNotMatchNamePattern(pattern: String) {
+    val res = RuleChecks.typeCheckMatchNamePattern(this, pattern, true)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+infix fun TypeLocator.shouldHaveMaxCyclomaticComplexity(max: Long) {
+    val res = RuleChecks.typeCheckHaveMaxCyclomaticComplexity(this, max, false)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+infix fun TypeLocator.shouldNotHaveMaxCyclomaticComplexity(max: Long) {
+    val res = RuleChecks.typeCheckHaveMaxCyclomaticComplexity(this, max, true)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+fun TypeLocator.shouldHaveNameMatchingFileName() {
+    val res = RuleChecks.typeCheckHaveNameMatchingFileName(this, false)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+fun TypeLocator.shouldNotHaveNameMatchingFileName() {
+    val res = RuleChecks.typeCheckHaveNameMatchingFileName(this, true)
+    if (!res.pass()) throw java.lang.AssertionError(res.message())
+}
+
+
 // FunctionLocator Matchers
 infix fun FunctionLocator.shouldHaveModifier(modifier: String) {
     val res = RuleChecks.functionCheckHaveModifier(this, modifier, false)
@@ -250,48 +322,10 @@ fun LayeredArchitecture.shouldPass() {
 
 
 // Legacy / Backward Compatible APIs
-class ClassDependenciesBuilder(val project: ArchestProject, val pattern: String) {
-    infix fun shouldNotDependOn(targetPattern: String) {
-        val violations = mutableListOf<String>()
-        val data = project.projectData
-        val targetFiles = data.files.filter { file ->
-            file.classes.any { it.name?.matches(Regex(targetPattern)) == true }
-        }.map { it.path }
-
-        for (file in data.files) {
-            val hasMatchingClass = file.classes.any { it.name?.matches(Regex(pattern)) == true }
-            if (hasMatchingClass) {
-                for (dep in file.dependencies) {
-                    if (dep in targetFiles) {
-                        violations.add("File ${file.path} contains class matching '$pattern' but depends on $dep which contains class matching '$targetPattern'")
-                    }
-                }
-            }
-        }
-
-        if (violations.isNotEmpty()) {
-            throw java.lang.AssertionError("Architecture validation failed:\n" + violations.joinToString("\n"))
-        }
-    }
-}
-
 fun ArchestProject.classes(pattern: String): ClassDependenciesBuilder {
     return ClassDependenciesBuilder(this, pattern)
 }
 
 fun ArchestProject.files(pattern: String = ".*"): FileCycleBuilder {
     return FileCycleBuilder(this, pattern)
-}
-
-class FileCycleBuilder(val project: ArchestProject, val pattern: String) {
-    fun shouldBeFreeOfCycles() {
-        val targetFiles = project.projectData.files
-            .map { it.path }
-            .filter { it.matches(Regex(pattern)) }
-        
-        val res = project.checkFileCycles(targetFiles, false)
-        if (!res.pass) {
-            throw java.lang.AssertionError(res.message)
-        }
-    }
 }

@@ -1,0 +1,18 @@
+[package]
+name = "archest-lang-ts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+archest-ir = { workspace = true }
+archest-frontend-api = { workspace = true }
+globset = { workspace = true }
+ignore = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tree-sitter = { workspace = true }
+tree-sitter-typescript = { workspace = true }
+tree-sitter-javascript = { workspace = true }
+tree-sitter-html = { workspace = true }
+tree-sitter-css = { workspace = true }

@@ -26,7 +26,7 @@ See a full template example in [KotestArchitectureSpec.kt](file:///Users/jonatha
 
 ## API & Matchers Reference
 
-Kotlin DSL supports both standard method invocations and infix notation:
+Query files, language-independent types (`project.getTypes(TypeQueryOptions().kind("interface")...)`), classes, functions, properties, slices, and layered architectures. Kotlin DSL supports both standard method invocations and infix notation:
 *   `files.shouldBeFreeOfCycles()` / `files.shouldNotBeFreeOfCycles()`
 *   `files shouldDependOnFilesInFolder folder` / `files shouldNotDependOnFilesInFolder folder`
 *   `files shouldDependOnExternalModule module` / `files shouldNotDependOnExternalModule module`

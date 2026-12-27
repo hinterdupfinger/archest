@@ -1,7 +1,7 @@
 {
   "name": "archest-monorepo",
   "private": true,
-  "version": "1.0.6",
+  "version": "2.0.0",
   "repository": "https://github.com/hinterdupfinger/archest",
   "packageManager": "pnpm@10.33.2",
   "scripts": {
@@ -14,9 +14,9 @@
     "docs:start": "pnpm --filter docs start"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.12",
-    "turbo": "^2.10.12",
-    "typedoc-plugin-markdown": "^4.13.0",
-    "typescript": "npm:@typescript/typescript6@^6.0.2"
+    "@biomejs/biome": "2.6.12",
+    "tsrs": "^7.1.0",
+    "turbo": "^2.11.17",
+    "typedoc-plugin-markdown": "^4.14.1"
   }
 }

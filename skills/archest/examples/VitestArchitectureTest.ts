@@ -32,7 +32,7 @@ describe('Application Layer Architecture', () => {
     const slices = project.getSlices('src/modules/*');
 
     // Counter-check: ensure slices were matched
-    expect(slices.slices.length).toBeGreaterThan(0);
+    expect(slices.sliceIds.size).toBeGreaterThan(0);
 
     expect(slices).toBeFreeOfCycles();
   });

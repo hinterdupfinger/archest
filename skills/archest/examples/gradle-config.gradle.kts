@@ -14,11 +14,11 @@ repositories {
 // Add to dependencies block
 dependencies {
     // For pure Java / Core API
-    testImplementation("org.archest:archest-core-java:0.1.0")
+    testImplementation("org.archest:archest-core-java:2.0.0")
     
     // For JUnit 6 (Jupiter) Integration
-    testImplementation("org.archest:archest-junit6:0.1.0")
+    testImplementation("org.archest:archest-junit6:2.0.0")
     
     // For Kotest (Kotlin DSL) Integration
-    testImplementation("org.archest:archest-kotest:0.1.0")
+    testImplementation("org.archest:archest-kotest:2.0.0")
 }

@@ -1,13 +1,22 @@
 package org.archest.core;
 
-import java.util.*;
-import java.util.function.Function;
+import uniffi.archest_uniffi.ArchestFfiException;
+import uniffi.archest_uniffi.Archest_uniffiKt;
+import uniffi.archest_uniffi.FfiFileData;
+import uniffi.archest_uniffi.FfiLayerConstraint;
+import uniffi.archest_uniffi.FfiLayerDef;
+import uniffi.archest_uniffi.FfiRuleResult;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class LayeredArchitecture {
     private final List<ProjectData.FileData> files;
     private final ProjectData projectData;
     private final Map<String, String> layers = new LinkedHashMap<>();
-    private final List<Function<List<ProjectData.FileData>, List<String>>> assertions = new ArrayList<>();
+    private final List<FfiLayerConstraint> constraints = new ArrayList<>();
 
     public LayeredArchitecture(List<ProjectData.FileData> files, ProjectData projectData) {
         this.files = files;
@@ -27,11 +36,16 @@ public class LayeredArchitecture {
     }
 
     public JvmRuleResult check() {
-        List<String> violations = new ArrayList<>();
-        for (var assertion : assertions) {
-            violations.addAll(assertion.apply(files));
+        List<FfiFileData> ffiFiles = files.stream().map(ProjectData.FileData::toFfi).toList();
+        List<FfiLayerDef> ffiLayers = layers.entrySet().stream()
+            .map(e -> new FfiLayerDef(e.getKey(), e.getValue()))
+            .toList();
+        try {
+            FfiRuleResult res = Archest_uniffiKt.ffiCheckLayeredArchitectureOnFiles(ffiFiles, ffiLayers, constraints);
+            return new JvmRuleResult(res.getPass(), res.getMessage());
+        } catch (ArchestFfiException e) {
+            throw new IllegalArgumentException(e.getMessage(), e);
         }
-        return new JvmRuleResult(violations.isEmpty(), String.join("\n", violations));
     }
 
     public Map<String, String> getLayers() {
@@ -42,6 +56,10 @@ public class LayeredArchitecture {
         return files;
     }
 
+    public ProjectData getProjectData() {
+        return projectData;
+    }
+
     public class WhereLayerBuilder {
         private final String targetLayer;
 
@@ -50,49 +68,12 @@ public class LayeredArchitecture {
         }
 
         public LayeredArchitecture shouldNotBeAccessedByAnyLayer() {
-            String targetPattern = layers.get(targetLayer);
-            assertions.add(filesList -> {
-                List<String> violations = new ArrayList<>();
-                for (var file : filesList) {
-                    String path = file.path();
-                    if (!path.contains("/" + targetPattern + "/") && !path.contains("\\" + targetPattern + "\\")) {
-                        boolean importsTarget = file.dependencies().stream().anyMatch(dep ->
-                            dep.contains("/" + targetPattern + "/") || dep.contains("\\" + targetPattern + "\\")
-                        );
-                        if (importsTarget) {
-                            violations.add("File " + path + " accesses layer " + targetLayer + " but it shouldn't.");
-                        }
-                    }
-                }
-                return violations;
-            });
+            constraints.add(new FfiLayerConstraint(targetLayer, true, List.of()));
             return LayeredArchitecture.this;
         }
 
         public LayeredArchitecture shouldOnlyBeAccessedBy(String... allowedLayers) {
-            String targetPattern = layers.get(targetLayer);
-            List<String> allowedPatterns = Arrays.stream(allowedLayers)
-                .map(layers::get)
-                .toList();
-
-            assertions.add(filesList -> {
-                List<String> violations = new ArrayList<>();
-                for (var file : filesList) {
-                    String path = file.path();
-                    boolean isInAllowedLayer = allowedPatterns.stream().anyMatch(p ->
-                        p != null && (path.contains("/" + p + "/") || path.contains("\\" + p + "\\"))
-                    );
-                    if (!path.contains("/" + targetPattern + "/") && !path.contains("\\" + targetPattern + "\\") && !isInAllowedLayer) {
-                        boolean importsTarget = file.dependencies().stream().anyMatch(dep ->
-                            dep.contains("/" + targetPattern + "/") || dep.contains("\\" + targetPattern + "\\")
-                        );
-                        if (importsTarget) {
-                            violations.add("File " + path + " accesses layer " + targetLayer + " but only " + String.join(", ", allowedLayers) + " are allowed.");
-                        }
-                    }
-                }
-                return violations;
-            });
+            constraints.add(new FfiLayerConstraint(targetLayer, false, Arrays.asList(allowedLayers)));
             return LayeredArchitecture.this;
         }
     }

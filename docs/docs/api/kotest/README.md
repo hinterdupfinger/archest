@@ -11,6 +11,7 @@ You can query elements from `ArchestProject` using getters and optional query bu
 ```kotlin
 val files = project.getFiles(FileQueryOptions().inFolder("domain"))
 val classes = project.getClasses(ClassQueryOptions().matchNamePattern(".*Repository"))
+val types = project.getTypes(TypeQueryOptions().kind("interface"))
 val functions = project.getFunctions(FunctionQueryOptions().isTopLevel(true))
 val properties = project.getProperties()
 val slices = project.getSlices("jvm/src/*")
@@ -24,6 +25,7 @@ val layered = project.layeredArchitecture()
 We provide Kotlin extension and infix functions for all locators:
 
 ### FileLocator Matchers
+
 - `files.shouldBeFreeOfCycles()` / `files.shouldNotBeFreeOfCycles()`
 - `files shouldDependOnFilesInFolder "folder"` / `files shouldNotDependOnFilesInFolder "folder"`
 - `files shouldDependOnExternalModule "module"` / `files shouldNotDependOnExternalModule "module"`
@@ -32,16 +34,18 @@ We provide Kotlin extension and infix functions for all locators:
 - `files shouldHaveMinMaintainabilityIndex min` / `files shouldNotHaveMinMaintainabilityIndex min`
 - `files shouldHaveMaxExportedFunctions max` / `files shouldNotHaveMaxExportedFunctions max`
 
-### ClassLocator Matchers
-- `classes shouldResideInFolder "folder"` / `classes shouldNotResideInFolder "folder"`
-- `classes shouldHaveModifier "modifier"` / `classes shouldNotHaveModifier "modifier"` (e.g. `export`, `default`, `abstract`)
-- `classes shouldExtendClass "BaseClass"` / `classes shouldNotExtendClass "BaseClass"`
-- `classes shouldImplementInterface "Interface"` / `classes shouldNotImplementInterface "Interface"`
-- `classes shouldMatchNamePattern "pattern"` / `classes shouldNotMatchNamePattern "pattern"`
-- `classes shouldHaveMaxCyclomaticComplexity max` / `classes shouldNotHaveMaxCyclomaticComplexity max`
-- `classes.shouldHaveNameMatchingFileName()` / `classes.shouldNotHaveNameMatchingFileName()`
+### ClassLocator & TypeLocator Matchers
+
+- `classes shouldResideInFolder "folder"` / `classes shouldNotResideInFolder "folder"` (also on `TypeLocator`)
+- `classes shouldHaveModifier "modifier"` / `classes shouldNotHaveModifier "modifier"` (e.g. `export`, `public`, `default`, `abstract`, `final`; also on `TypeLocator`)
+- `classes shouldExtendClass "BaseClass"` / `classes shouldNotExtendClass "BaseClass"` (also on `TypeLocator`)
+- `classes shouldImplementInterface "Interface"` / `classes shouldNotImplementInterface "Interface"` (also on `TypeLocator`)
+- `classes shouldMatchNamePattern "pattern"` / `classes shouldNotMatchNamePattern "pattern"` (also on `TypeLocator`)
+- `classes shouldHaveMaxCyclomaticComplexity max` / `classes shouldNotHaveMaxCyclomaticComplexity max` (also on `TypeLocator`)
+- `classes.shouldHaveNameMatchingFileName()` / `classes.shouldNotHaveNameMatchingFileName()` (also on `TypeLocator`)
 
 ### FunctionLocator Matchers
+
 - `functions shouldHaveModifier "modifier"` / `functions shouldNotHaveModifier "modifier"` (e.g. `export`, `async`)
 - `functions.shouldHaveExplicitReturnType()` / `functions.shouldNotHaveExplicitReturnType()`
 - `functions shouldMatchNamePattern "pattern"` / `functions shouldNotMatchNamePattern "pattern"`
@@ -50,13 +54,16 @@ We provide Kotlin extension and infix functions for all locators:
 - `functions.shouldHaveNameMatchingFileName()` / `functions.shouldNotHaveNameMatchingFileName()`
 
 ### PropertyLocator Matchers
+
 - `properties.shouldBeReadonly()` / `properties.shouldNotBeReadonly()`
 
 ### SliceLocator Matchers
+
 - `slices.shouldBeFreeOfCycles()` / `slices.shouldNotBeFreeOfCycles()`
 - `slices shouldHaveMaxDistanceFromMainSequence max` / `slices shouldNotHaveMaxDistanceFromMainSequence max`
 
 ### LayeredArchitecture Matchers
+
 - `layered.shouldPass()`
 
 ---

@@ -6,7 +6,7 @@
 
 # Interface: ClassQueryOptions
 
-Defined in: core/dist/classes/types.d.ts:12
+Defined in: core/dist/classes/types.d.ts:15
 
 Options to filter classes when querying the AST via `getClasses()`.
 
@@ -16,7 +16,7 @@ Options to filter classes when querying the AST via `getClasses()`.
 
 > `optional` **extending?**: `string`
 
-Defined in: core/dist/classes/types.d.ts:20
+Defined in: core/dist/classes/types.d.ts:23
 
 Filters classes to only include those extending the specified base class.
 
@@ -26,7 +26,7 @@ Filters classes to only include those extending the specified base class.
 
 > `optional` **havingModifier?**: `string`
 
-Defined in: core/dist/classes/types.d.ts:24
+Defined in: core/dist/classes/types.d.ts:27
 
 Filters classes to only include those with the specified AST modifier (e.g., 'export', 'abstract').
 
@@ -36,7 +36,7 @@ Filters classes to only include those with the specified AST modifier (e.g., 'ex
 
 > `optional` **implementing?**: `string`
 
-Defined in: core/dist/classes/types.d.ts:22
+Defined in: core/dist/classes/types.d.ts:25
 
 Filters classes to only include those implementing the specified interface.
 
@@ -46,7 +46,7 @@ Filters classes to only include those implementing the specified interface.
 
 > `optional` **inFolder?**: `string`
 
-Defined in: core/dist/classes/types.d.ts:14
+Defined in: core/dist/classes/types.d.ts:17
 
 Filters classes to only include those residing in a specific folder path.
 
@@ -56,7 +56,7 @@ Filters classes to only include those residing in a specific folder path.
 
 > `optional` **matchNamePattern?**: `string` \| `RegExp`
 
-Defined in: core/dist/classes/types.d.ts:16
+Defined in: core/dist/classes/types.d.ts:19
 
 Filters classes by a string or RegExp matching their name.
 
@@ -66,6 +66,6 @@ Filters classes by a string or RegExp matching their name.
 
 > `optional` **withDecorator?**: `string`
 
-Defined in: core/dist/classes/types.d.ts:18
+Defined in: core/dist/classes/types.d.ts:21
 
 Filters classes to only include those that have the specified decorator applied.

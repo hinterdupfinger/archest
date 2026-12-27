@@ -6,7 +6,7 @@
 
 # Interface: ParseProjectOptions
 
-Defined in: core/dist/project/parseProject.d.ts:9
+Defined in: core/dist/project/parseProject.d.ts:10
 
 Options to configure how the project is parsed and analyzed.
 
@@ -16,7 +16,7 @@ Options to configure how the project is parsed and analyzed.
 
 > `optional` **exclude?**: `string`[]
 
-Defined in: core/dist/project/parseProject.d.ts:18
+Defined in: core/dist/project/parseProject.d.ts:19
 
 An array of glob patterns specifying which files to exclude from the AST parsing. Overrides the tsconfig.json `exclude` array.
 
@@ -26,7 +26,7 @@ An array of glob patterns specifying which files to exclude from the AST parsing
 
 > `optional` **include?**: `string`[]
 
-Defined in: core/dist/project/parseProject.d.ts:16
+Defined in: core/dist/project/parseProject.d.ts:17
 
 An array of glob patterns specifying which files to include in the AST parsing. Overrides the tsconfig.json `include` array.
 
@@ -36,7 +36,7 @@ An array of glob patterns specifying which files to include in the AST parsing. 
 
 > `optional` **tsConfigFilePath?**: `string`
 
-Defined in: core/dist/project/parseProject.d.ts:14
+Defined in: core/dist/project/parseProject.d.ts:15
 
-An optional absolute path to a specific tsconfig.json file.
-If omitted, Archest will attempt to find the nearest tsconfig.json in the current working directory.
+An optional path to a specific tsconfig.json file.
+If omitted, Archest locates the nearest tsconfig.json from the current working directory.

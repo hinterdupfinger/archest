@@ -9,23 +9,33 @@ plugins {
 dependencies {
     api(kotlin("stdlib"))
     api("net.java.dev.jna:jna:5.19.1")
-    api("com.fasterxml.jackson.core:jackson-databind:2.22.2")
-    api("com.fasterxml.jackson.module:jackson-module-kotlin:2.22.2")
-    api("org.jspecify:jspecify:1.0.0")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.11.3")
+    api("org.jspecify:jspecify:1.0.1")
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
 }
 
-// Locate the dynamic library compiled by Cargo
-val cargoOutputDir = file("../../packages/core-rust/target/release")
-val cargoDepsDir = file("../../packages/core-rust/target/release/deps")
+val cargoOutputDir = file("../../target/release")
+val cargoDepsDir = file("../../target/release/deps")
+val generatedUniffiDir = layout.buildDirectory.dir("generated/source/uniffi/main/kotlin")
+
+kotlin {
+    sourceSets {
+        main {
+            kotlin.srcDir(generatedUniffiDir)
+        }
+    }
+}
 
 val generateBindings = tasks.register("generateUniFFIBindings") {
+    outputs.dir(generatedUniffiDir)
     onlyIf {
-        !file("src/main/kotlin/uniffi/archest_jvm/archest_jvm.kt").exists()
+        !file("src/main/kotlin/uniffi/archest_uniffi/archest_uniffi.kt").exists() &&
+            !generatedUniffiDir.get().file("uniffi/archest_uniffi/archest_uniffi.kt").asFile.exists()
     }
 
     doLast {
-        // Find compiled dynamic library (.dylib, .so, or .dll) for current OS
+        val outDir = generatedUniffiDir.get().asFile
+        outDir.mkdirs()
+
         val osName = System.getProperty("os.name").lowercase()
         val expectedExt = when {
             osName.contains("win") -> ".dll"
@@ -35,16 +45,13 @@ val generateBindings = tasks.register("generateUniFFIBindings") {
         val allFiles = (cargoOutputDir.listFiles()?.toList() ?: emptyList()) + (cargoDepsDir.listFiles()?.toList() ?: emptyList())
         val libFile = allFiles.firstOrNull { file ->
             val name = file.name
-            (name.startsWith("libarchest_jvm") || name.startsWith("archest_jvm")) && name.endsWith(expectedExt)
+            (name.startsWith("libarchest_uniffi") || name.startsWith("archest_uniffi")) && name.endsWith(expectedExt)
         } ?: allFiles.firstOrNull { file ->
             val name = file.name
-            (name.startsWith("libarchest_jvm") || name.startsWith("archest_jvm")) &&
+            (name.startsWith("libarchest_uniffi") || name.startsWith("archest_uniffi")) &&
                     (name.endsWith(".dylib") || name.endsWith(".so") || name.endsWith(".dll"))
-        } ?: throw GradleException("Could not find compiled archest_jvm native library in $cargoOutputDir or $cargoDepsDir. Run cargo build --release first.")
+        } ?: throw GradleException("Could not find compiled archest_uniffi native library in $cargoOutputDir or $cargoDepsDir. Run cargo build --release -p archest-uniffi first.")
 
-        println("Found native library: ${libFile.absolutePath}")
-
-        // Run uniffi-bindgen to generate Kotlin source files
         val bindgenBin = if (osName.contains("win")) {
             File(cargoOutputDir, "uniffi-bindgen.exe")
         } else {
@@ -63,8 +70,8 @@ val generateBindings = tasks.register("generateUniFFIBindings") {
             "--language",
             "kotlin",
             "--out-dir",
-            file("src/main/kotlin").absolutePath
-        ).directory(file("../../packages/core-rust"))
+            outDir.absolutePath
+        ).directory(file("../.."))
          .inheritIO()
          .start()
 
@@ -75,29 +82,27 @@ val generateBindings = tasks.register("generateUniFFIBindings") {
     }
 }
 
-// Hook into Kotlin compilation
 tasks.compileKotlin {
     dependsOn(generateBindings)
 }
 
-// Copy compiled native library into resources folder at build time
 val copyNativeLib = tasks.register<Copy>("copyNativeLib") {
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     into(file("src/main/resources"))
 
     into("darwin-aarch64") {
-        from(cargoOutputDir) { include("libarchest_jvm.dylib") }
-        from(cargoDepsDir) { include("libarchest_jvm.dylib") }
+        from(cargoOutputDir) { include("libarchest_uniffi.dylib") }
+        from(cargoDepsDir) { include("libarchest_uniffi.dylib") }
     }
-    
+
     into("linux-x86-64") {
-        from(cargoOutputDir) { include("libarchest_jvm.so") }
-        from(cargoDepsDir) { include("libarchest_jvm.so") }
+        from(cargoOutputDir) { include("libarchest_uniffi.so") }
+        from(cargoDepsDir) { include("libarchest_uniffi.so") }
     }
-    
+
     into("win32-x86-64") {
-        from(cargoOutputDir) { include("archest_jvm.dll", "libarchest_jvm.dll") }
-        from(cargoDepsDir) { include("archest_jvm.dll", "libarchest_jvm.dll") }
+        from(cargoOutputDir) { include("archest_uniffi.dll", "libarchest_uniffi.dll") }
+        from(cargoDepsDir) { include("archest_uniffi.dll", "libarchest_uniffi.dll") }
     }
 }
 
@@ -107,4 +112,5 @@ tasks.processResources {
 
 tasks.withType<Jar>().configureEach {
     dependsOn(copyNativeLib)
+    dependsOn(generateBindings)
 }

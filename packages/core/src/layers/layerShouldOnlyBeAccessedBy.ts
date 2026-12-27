@@ -1,4 +1,4 @@
-import { getLayerDependencies } from './getLayerDependencies';
+import { nativeCheckLayeredArchitectureOnFiles } from '@archest/core-rust';
 import type { LayeredArchitectureData } from './types';
 
 export function layerShouldOnlyBeAccessedBy(
@@ -10,38 +10,29 @@ export function layerShouldOnlyBeAccessedBy(
     throw new Error(`Layer ${targetLayer} is not defined`);
   }
 
+  const constraint = {
+    kind: 'onlyAccessedBy' as const,
+    target_layer: targetLayer,
+    allowed_layers: allowedLayers,
+  };
+  data._constraints?.push(constraint);
+
   data.assertions.push((files) => {
-    const violations: string[] = [];
-    // biome-ignore lint/style/noNonNullAssertion: Safe map lookup
-    const targetPattern = data.layers.get(targetLayer)!;
-    // biome-ignore lint/style/noNonNullAssertion: Safe map lookup
-    const allowedPatterns = allowedLayers.map((l) => data.layers.get(l)!);
-
-    for (const file of files) {
-      const filePath = file.path;
-      const isInAllowedLayer = allowedPatterns.some(
-        (p) => filePath.includes(`/${p}/`) || filePath.includes(`\\${p}\\`),
-      );
-
-      if (
-        !filePath.includes(`/${targetPattern}/`) &&
-        !filePath.includes(`\\${targetPattern}\\`) &&
-        !isInAllowedLayer
-      ) {
-        const dependencies = getLayerDependencies(file, data.projectData);
-        const importsTarget = dependencies.some(
-          (dep) =>
-            dep.includes(`/${targetPattern}/`) ||
-            dep.includes(`\\${targetPattern}\\`),
-        );
-        if (importsTarget) {
-          violations.push(
-            `File ${filePath} accesses layer ${targetLayer} but only ${allowedLayers.join(', ')} are allowed.`,
-          );
-        }
-      }
-    }
-    return violations;
+    const layers = Array.from(data.layers.entries()).map(
+      ([name, folderPattern]) => ({
+        name,
+        folderPattern,
+      }),
+    );
+    const spec = {
+      layers,
+      constraints: [constraint],
+    };
+    const res = nativeCheckLayeredArchitectureOnFiles(
+      JSON.stringify(files),
+      JSON.stringify(spec),
+    );
+    return res.pass || !res.message ? [] : res.message.split('\n');
   });
 
   return data;

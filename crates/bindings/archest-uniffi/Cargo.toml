@@ -1,0 +1,22 @@
+[package]
+name = "archest-uniffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "archest_uniffi"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[features]
+default = ["lang-jvm"]
+lang-jvm = ["archest-engine/lang-jvm"]
+lang-ts = ["archest-engine/lang-ts"]
+
+[dependencies]
+archest-engine = { workspace = true }
+archest-ir = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+uniffi = { workspace = true }

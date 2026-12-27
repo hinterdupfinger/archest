@@ -66,28 +66,20 @@ In the JVM environment, project parsing can be done either **programmatically** 
 
 ### Programmatic Parsing (Java & Kotlin)
 
-You can programmatically locate your source files and pass their absolute paths to the static `ArchestProject.parse` method.
+You can scan a source directory directly with `ArchestProject.scan(directory)` (powered by the native Rust directory walker) or pass an explicit list of file paths to `ArchestProject.parse(files)`.
 
 #### Java Example
 ```java
 import org.archest.core.ArchestProject;
-import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
 
-List<String> files = new ArrayList<>();
-locateSourceFiles(new File("src/main/java"), files);
-
-ArchestProject project = ArchestProject.parse(files);
+ArchestProject project = ArchestProject.scan("src/main/java");
 ```
 
 #### Kotlin Example (with Kotest)
 ```kotlin
 import org.archest.core.ArchestProject
-import java.io.File
 
-val files = locateSourceFiles(File("src/main/kotlin"))
-val project = ArchestProject.parse(files)
+val project = ArchestProject.scan("src/main/kotlin")
 ```
 
 ### Declarative Parsing (JUnit 6 Extension)
@@ -117,6 +109,7 @@ public class ArchitectureTest {
 Once initialized, the returned `project` instance provides a unified set of APIs across all environments (JS/TS and JVM) to query specific architectural elements:
 
 *   `project.getFiles(options)` - Search for specific files.
+*   `project.getTypes(options)` - Search for language-independent type declarations (`class`, `interface`, `enum`, `record`, `object`, `struct`, `trait`, `typeAlias`).
 *   `project.getClasses(options)` - Search for specific classes.
 *   `project.getFunctions(options)` - Search for specific functions.
 *   `project.getProperties(options)` - Search for specific class properties/fields.
@@ -126,5 +119,5 @@ Once initialized, the returned `project` instance provides a unified set of APIs
 ### Platform-Specific Additions
 
 *   **JVM Only**:
-    *   `project.checkFileCycles(locatorFiles, isNot)` - Direct JNI circular dependency checker.
-    *   `project.getProjectData()` - Exposes Jackson-mapped raw AST metadata (packages, classes, fields, functions, and imports) for writing custom assertion logic.
+    *   `project.checkFileCycles(locatorFiles, isNot)` - Direct native UniFFI circular dependency checker.
+    *   `project.getProjectData()` - Exposes typed UniFFI AST metadata records (packages, types, classes, fields, functions, and imports) with zero external JSON parser dependencies.

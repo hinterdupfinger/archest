@@ -1,8 +1,8 @@
-import { dirname } from 'node:path';
 import { ArchestProject } from '@archest/core-rust';
-import * as ts from 'typescript';
 import { locateClasses } from '../classes/locateClasses';
 import type { ClassQueryOptions } from '../classes/types';
+import { locateTypes } from '../declarations/locateTypes';
+import type { TypeQueryOptions } from '../declarations/types';
 import type { ProjectData } from '../dto';
 import { locateFiles } from '../files/locateFiles';
 import type { FileQueryOptions } from '../files/types';
@@ -22,8 +22,8 @@ import { locateSlices } from '../slices/locateSlices';
  */
 export interface ParseProjectOptions {
   /**
-   * An optional absolute path to a specific tsconfig.json file.
-   * If omitted, Archest will attempt to find the nearest tsconfig.json in the current working directory.
+   * An optional path to a specific tsconfig.json file.
+   * If omitted, Archest locates the nearest tsconfig.json from the current working directory.
    */
   tsConfigFilePath?: string;
   /** An array of glob patterns specifying which files to include in the AST parsing. Overrides the tsconfig.json `include` array. */
@@ -34,83 +34,74 @@ export interface ParseProjectOptions {
 
 /**
  * The primary entry point for Archest. Parses a TypeScript or JavaScript project into a searchable
- * Abstract Syntax Tree (AST) using the high-performance native Rust engine.
+ * Abstract Syntax Tree (AST) using the native Rust engine and native `tsconfig.json` resolution.
  *
  * @param options - Optional configuration for locating the tsconfig and filtering files.
  * @returns A fluent API object containing Locators used to query the project's architecture.
- *
- * @example
- * ```typescript
- * import { parseProject } from '@archest/vitest';
- *
- * const project = parseProject({
- *   include: ['src/domain/**\/*.ts'],
- *   exclude: ['**\/*.test.ts']
- * });
- *
- * const domainFiles = project.getFiles();
- * ```
  */
-export function parseProject(options: ParseProjectOptions = {}) {
-  const configPath =
-    options.tsConfigFilePath ||
-    ts.findConfigFile(process.cwd(), ts.sys.fileExists, 'tsconfig.json');
+export function parseProject(options: ParseProjectOptions | string = {}) {
+  const normalizedOptions: ParseProjectOptions =
+    typeof options === 'string' ? { tsConfigFilePath: options } : options;
 
-  if (!configPath) {
-    throw new Error('Could not find tsconfig.json');
-  }
+  const archestProject = ArchestProject.parseTsConfig({
+    tsConfigFilePath: normalizedOptions.tsConfigFilePath,
+    cwd: process.cwd(),
+    include: normalizedOptions.include,
+    exclude: normalizedOptions.exclude,
+  });
 
-  const projectDir = dirname(configPath);
+  let cachedProjectData: ProjectData | undefined;
+  const getProjectData = (): ProjectData => {
+    if (!cachedProjectData) {
+      cachedProjectData = JSON.parse(archestProject.projectData());
+    }
+    return cachedProjectData as ProjectData;
+  };
 
-  const configFile = ts.readConfigFile(configPath, ts.sys.readFile);
-  if (options.include) configFile.config.include = options.include;
-  if (options.exclude) configFile.config.exclude = options.exclude;
+  const emptyProjectData: ProjectData = { files: [] };
 
-  const parsedCommandLine = ts.parseJsonConfigFileContent(
-    configFile.config,
-    ts.sys,
-    projectDir,
-    undefined,
-    configPath,
-    undefined,
-    [
-      {
-        extension: '.vue',
-        isMixedContent: true,
-        scriptKind: ts.ScriptKind.Deferred,
-      },
-      {
-        extension: '.svelte',
-        isMixedContent: true,
-        scriptKind: ts.ScriptKind.Deferred,
-      },
-    ],
-  );
+  const projectApi = {
+    get projectData(): ProjectData {
+      return getProjectData();
+    },
 
-  const archestProject = ArchestProject.parse(parsedCommandLine.fileNames);
-  const projectData: ProjectData = JSON.parse(archestProject.getProjectData());
-  projectData.projectRoot = projectDir;
-
-  return {
-    projectData,
     getFiles: (queryOptions?: FileQueryOptions) => {
       return locateFiles(
-        projectData.files,
-        projectData,
+        [],
+        emptyProjectData,
         archestProject,
         queryOptions,
+        getProjectData,
       );
     },
 
     getClasses: (queryOptions?: ClassQueryOptions) => {
-      const allClasses = projectData.files.flatMap((f) =>
-        f.classes.map((c) => ({ ...c, _filePath: f.path })),
+      return locateClasses(
+        [],
+        emptyProjectData,
+        queryOptions,
+        archestProject,
+        getProjectData,
       );
-      return locateClasses(allClasses, projectData, queryOptions);
+    },
+
+    getTypes: (queryOptions?: TypeQueryOptions) => {
+      return locateTypes(
+        [],
+        emptyProjectData,
+        queryOptions,
+        archestProject,
+        getProjectData,
+      );
     },
 
     layeredArchitecture: () => {
-      let data = createLayeredArchitecture(projectData.files, projectData);
+      let data = createLayeredArchitecture(
+        [],
+        emptyProjectData,
+        archestProject,
+        getProjectData,
+      );
       const api = {
         layer: (name: string, folderPattern: string) => {
           data = layer(data, name, folderPattern);
@@ -137,21 +128,40 @@ export function parseProject(options: ParseProjectOptions = {}) {
     },
 
     getFunctions: (queryOptions?: FunctionQueryOptions) => {
-      const allFunctions = projectData.files.flatMap((f) =>
-        f.functions.map((fn) => ({ ...fn, _filePath: f.path })),
+      return locateFunctions(
+        [],
+        emptyProjectData,
+        queryOptions,
+        archestProject,
+        getProjectData,
       );
-      return locateFunctions(allFunctions, projectData, queryOptions);
     },
 
     getProperties: (queryOptions?: PropertyQueryOptions) => {
-      const allProperties = projectData.files.flatMap((f) =>
-        f.properties.map((p) => ({ ...p, _filePath: f.path })),
+      return locateProperties(
+        [],
+        emptyProjectData,
+        queryOptions,
+        archestProject,
+        getProjectData,
       );
-      return locateProperties(allProperties, projectData, queryOptions);
     },
 
     getSlices: (pattern: string) => {
-      return locateSlices(projectData.files, projectData, pattern);
+      return locateSlices(
+        [],
+        emptyProjectData,
+        pattern,
+        archestProject,
+        getProjectData,
+      );
     },
   };
+
+  Object.defineProperty(projectApi, 'archestProject', {
+    value: archestProject,
+    enumerable: false,
+  });
+
+  return projectApi;
 }

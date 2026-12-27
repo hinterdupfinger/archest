@@ -1,9 +1,12 @@
+import type { ArchestProject, NapiItemRef } from '@archest/core-rust';
 import type { FunctionData, ProjectData } from '../dto';
 
 export interface FunctionLocatorData {
   type: 'FunctionLocator';
   functions: (FunctionData & { _filePath: string })[];
   projectData: ProjectData;
+  archestProject?: ArchestProject;
+  _itemRefs?: NapiItemRef[];
 }
 
 /**

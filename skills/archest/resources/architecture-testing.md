@@ -76,13 +76,13 @@ expect(domain).not.toDependOnFilesInFolder('infrastructure');
 ```java
 // Java (JUnit 6)
 FileLocator domain = project.getFiles(new FileQueryOptions().inFolder("domain"));
-assertFalse(domain.getFiles().isEmpty(), "Counter-check: 'domain' folder must contain files");
+assertFalse(domain.files().isEmpty(), "Counter-check: 'domain' folder must contain files");
 ArchestAssertions.assertThat(domain).notToDependOnFilesInFolder("infrastructure");
 ```
 ```kotlin
 // Kotlin (Kotest)
-val domain = project.getFiles(FileQueryOptions(inFolder = "domain"))
-domain.files.shouldNotBeEmpty() // Counter-check!
+val domain = project.getFiles(FileQueryOptions().inFolder("domain"))
+domain.files().shouldNotBeEmpty() // Counter-check!
 domain shouldNotDependOnFilesInFolder "infrastructure"
 ```
 
@@ -131,7 +131,7 @@ When designing an architectural test suite, prioritize these **6 high-value test
     ```typescript
     it('feature slices must be completely free of cyclic dependencies', () => {
       const slices = project.getSlices('src/modules/*');
-      expect(slices.slices.length).toBeGreaterThan(0);
+      expect(slices.sliceIds.size).toBeGreaterThan(0);
       expect(slices).toBeFreeOfCycles();
     });
 
@@ -191,7 +191,7 @@ When designing an architectural test suite, prioritize these **6 high-value test
 
     it('architecture slices must stay close to the Main Sequence (balanced abstraction/stability)', () => {
       const slices = project.getSlices('src/packages/*');
-      expect(slices.slices.length).toBeGreaterThan(0);
+      expect(slices.sliceIds.size).toBeGreaterThan(0);
       expect(slices).toHaveMaxDistanceFromMainSequence(0.3);
     });
     ```

@@ -1,5 +1,4 @@
 import { resolve } from 'node:path';
-import dts from 'vite-plugin-dts';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -11,7 +10,6 @@ export default defineConfig({
     },
     rollupOptions: {
       external: [
-        'typescript',
         'vitest',
         'path',
         'fs',
@@ -29,5 +27,4 @@ export default defineConfig({
       },
     },
   },
-  plugins: [dts()],
 });

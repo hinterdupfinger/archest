@@ -1,4 +1,4 @@
-import { getLayerDependencies } from './getLayerDependencies';
+import { nativeCheckLayeredArchitectureOnFiles } from '@archest/core-rust';
 import type { LayeredArchitectureData } from './types';
 
 export function layerShouldNotBeAccessedByAnyLayer(
@@ -9,31 +9,28 @@ export function layerShouldNotBeAccessedByAnyLayer(
     throw new Error(`Layer ${targetLayer} is not defined`);
   }
 
-  data.assertions.push((files) => {
-    const violations: string[] = [];
-    // biome-ignore lint/style/noNonNullAssertion: Safe map lookup
-    const targetPattern = data.layers.get(targetLayer)!;
+  const constraint = {
+    kind: 'notAccessedByAny' as const,
+    target_layer: targetLayer,
+  };
+  data._constraints?.push(constraint);
 
-    for (const file of files) {
-      const filePath = file.path;
-      if (
-        !filePath.includes(`/${targetPattern}/`) &&
-        !filePath.includes(`\\${targetPattern}\\`)
-      ) {
-        const dependencies = getLayerDependencies(file, data.projectData);
-        const importsTarget = dependencies.some(
-          (dep) =>
-            dep.includes(`/${targetPattern}/`) ||
-            dep.includes(`\\${targetPattern}\\`),
-        );
-        if (importsTarget) {
-          violations.push(
-            `File ${filePath} accesses layer ${targetLayer} but it shouldn't.`,
-          );
-        }
-      }
-    }
-    return violations;
+  data.assertions.push((files) => {
+    const layers = Array.from(data.layers.entries()).map(
+      ([name, folderPattern]) => ({
+        name,
+        folderPattern,
+      }),
+    );
+    const spec = {
+      layers,
+      constraints: [constraint],
+    };
+    const res = nativeCheckLayeredArchitectureOnFiles(
+      JSON.stringify(files),
+      JSON.stringify(spec),
+    );
+    return res.pass || !res.message ? [] : res.message.split('\n');
   });
 
   return data;

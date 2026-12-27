@@ -1,3 +1,4 @@
+import { nativePropertyCheckBeReadonly } from '@archest/core-rust';
 import type { RuleResult } from '../types';
 import type { PropertyLocatorData } from './types';
 
@@ -5,19 +6,18 @@ export function propertyCheckBeReadonly(
   locator: PropertyLocatorData,
   isNot: boolean,
 ): RuleResult {
-  const violations: string[] = [];
-  for (const p of locator.properties) {
-    const name = p.name || 'Anonymous Property';
-    const matches = p.is_readonly;
-
-    if (isNot && matches) {
-      violations.push(`Property ${name} is readonly, but it shouldn't be.`);
-    } else if (!isNot && !matches) {
-      violations.push(`Property ${name} is not readonly, but it should be.`);
-    }
-  }
+  const res =
+    locator.archestProject && locator._itemRefs
+      ? locator.archestProject.checkPropertiesBeReadonly(
+          locator._itemRefs,
+          !!isNot,
+        )
+      : nativePropertyCheckBeReadonly(
+          JSON.stringify(locator.properties),
+          !!isNot,
+        );
   return {
-    pass: violations.length === 0,
-    message: () => violations.join('\n'),
+    pass: res.pass,
+    message: () => res.message,
   };
 }

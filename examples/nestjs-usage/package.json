@@ -9,8 +9,7 @@
     "@archest/vitest": "workspace:*"
   },
   "devDependencies": {
-    "@nestjs/common": "^10.4.22",
-    "typescript": "^5.9.3",
-    "vitest": "^5.0.0"
+    "@nestjs/common": "^12.7.6",
+    "vitest": "^5.1.2"
   }
 }

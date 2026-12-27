@@ -1,5 +1,6 @@
 import type { ArchestProject } from '@archest/core-rust';
 import type { ClassQueryOptions } from '../classes/types';
+import type { TypeQueryOptions } from '../declarations/types';
 import type { FileData, ProjectData } from '../dto';
 import type { FunctionQueryOptions } from '../functions/types';
 
@@ -8,6 +9,7 @@ export interface FileLocatorData {
   files: FileData[];
   projectData: ProjectData;
   archestProject?: ArchestProject;
+  _fileIndices?: number[];
 }
 
 /**
@@ -16,10 +18,12 @@ export interface FileLocatorData {
 export interface FileQueryOptions {
   /** Filters files to only include those residing in a specific folder path. */
   inFolder?: string;
-  /** Filters files by a string or RegExp matching their file name (excluding extension). */
+  /** Filters files by a string or RegExp matching their file path. */
   matchNamePattern?: string | RegExp;
   /** Filters files to only include those containing a function matching the criteria. */
-  hasFunction?: FunctionQueryOptions;
+  withFunction?: FunctionQueryOptions;
   /** Filters files to only include those containing a class matching the criteria. */
-  hasClass?: ClassQueryOptions;
+  withClass?: ClassQueryOptions;
+  /** Filters files to only include those containing a type declaration matching the criteria. */
+  withType?: TypeQueryOptions;
 }

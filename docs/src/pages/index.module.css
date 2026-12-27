@@ -1,144 +1,231 @@
-/**
- * CSS files with the .module.css suffix will be treated as CSS modules
- * and scoped locally.
- */
-
 .heroBanner {
-  padding: 6rem 0;
-  text-align: left;
+  padding-block: var(--prim-space-20);
+  padding-inline: 0;
+  text-align: start;
   position: relative;
   overflow: hidden;
-  background-color: var(--ifm-background-color);
+  background-color: var(--sem-surface-page);
 }
 
 .heroContent {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4rem;
+  gap: var(--prim-space-12);
 }
 
 .heroText {
-  flex: 1;
+  flex: 1 1 0%;
+  min-inline-size: 0;
 }
 
 .heroCode {
-  flex: 1;
-  border-radius: 12px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-  transform: perspective(1000px) rotateY(-3deg) rotateX(2deg);
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.heroCode:hover {
-  transform: perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1.02);
+  flex: 1.15 1 0%;
+  min-inline-size: 0;
+  border-radius: var(--comp-hero-code-radius);
+  border: 1px solid var(--sem-border-subtle);
+  background-color: var(--sem-surface-card);
+  box-shadow: var(--sem-shadow-hero);
+  padding: var(--prim-space-3);
+  transition:
+    border-color 180ms var(--prim-ease-out),
+    box-shadow 180ms var(--prim-ease-out);
 }
 
 .heroCode > div {
-  margin-bottom: 0;
+  margin-block-end: 0;
 }
 
-.gradientText {
-  background: linear-gradient(135deg, var(--honey-bronze), var(--sweet-peony));
+.brandTitle {
+  background: linear-gradient(
+    135deg,
+    var(--sem-hero-title-start),
+    var(--sem-hero-title-end)
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  font-size: 4.5rem;
+  font-size: clamp(2.75rem, 5vw, 4.25rem);
   font-weight: 800;
-  margin-bottom: 1rem;
+  line-height: 1.15;
+  text-wrap: balance;
+  margin-block-end: var(--prim-space-4);
 }
 
 .subtitle {
-  font-size: 1.5rem;
-  color: var(--ifm-color-emphasis-700);
-  margin-bottom: 2rem;
-  line-height: 1.5;
+  font-size: clamp(1.125rem, 1.8vw, 1.35rem);
+  color: var(--sem-text-muted);
+  margin-block-end: var(--prim-space-8);
+  line-height: 1.55;
+  max-inline-size: 52ch;
+  text-wrap: pretty;
 }
 
 .buttons {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: var(--prim-space-4);
+}
+
+.buttonPrimary,
+.buttonSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  padding-block: var(--prim-space-3);
+  padding-inline: var(--prim-space-6);
+  border-radius: var(--prim-radius-md);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 140ms var(--prim-ease-out),
+    border-color 140ms var(--prim-ease-out),
+    color 140ms var(--prim-ease-out),
+    box-shadow 140ms var(--prim-ease-out),
+    transform 120ms var(--prim-ease-out);
 }
 
 .buttonPrimary {
-  background: var(--dark-spruce);
-  color: white;
-  border: none;
-  padding: 0.8rem 2rem;
-  border-radius: 8px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  text-decoration: none;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.buttonPrimary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(0, 79, 45, 0.3);
-  color: white;
-  text-decoration: none;
+  background-color: var(--comp-btn-primary-bg);
+  color: var(--comp-btn-primary-fg);
+  border: 2px solid transparent;
 }
 
 .buttonSecondary {
-  background: transparent;
-  color: var(--ifm-font-color-base);
-  border: 2px solid var(--ifm-color-emphasis-300);
-  padding: 0.8rem 2rem;
-  border-radius: 8px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  text-decoration: none;
-  transition:
-    border-color 0.2s ease,
-    color 0.2s ease;
+  background-color: transparent;
+  color: var(--sem-text-primary);
+  border: 2px solid var(--sem-border-strong);
 }
 
-.buttonSecondary:hover {
-  border-color: var(--honey-bronze);
-  color: var(--honey-bronze);
-  text-decoration: none;
+.buttonPrimary:active,
+.buttonSecondary:active {
+  transform: scale(0.97);
+}
+
+.buttonPrimary:focus-visible,
+.buttonSecondary:focus-visible {
+  outline: 2px solid var(--sem-border-focus);
+  outline-offset: 2px;
+  box-shadow: var(--sem-focus-ring);
 }
 
 .featuresSection {
-  padding: 6rem 0;
-  background-color: var(--ifm-background-surface-color);
+  padding-block: var(--prim-space-20);
+  padding-inline: 0;
+  background-color: var(--sem-surface-band);
 }
 
 .featuresGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--prim-space-8);
 }
 
 .featureCard {
-  background: var(--ifm-background-color);
-  padding: 2rem;
-  border-radius: 12px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-  border: 1px solid var(--ifm-color-emphasis-200);
+  background-color: var(--sem-surface-card);
+  padding: var(--prim-space-8);
+  border-radius: var(--comp-card-radius);
+  box-shadow: var(--sem-shadow-card);
+  border: 1px solid var(--sem-border-subtle);
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform 180ms var(--prim-ease-out),
+    box-shadow 180ms var(--prim-ease-out),
+    border-color 180ms var(--prim-ease-out);
 }
 
-.featureCard:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.1);
-  border-color: var(--sweet-peony);
+.featureCard p {
+  margin-block-end: 0;
+  color: var(--sem-text-muted);
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .featureIcon {
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--prim-radius-md);
+  background-color: var(--sem-surface-icon);
+  color: var(--sem-accent-icon);
+  margin-block-end: var(--prim-space-4);
+}
+
+.featureIcon svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
 }
 
 .featureTitle {
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
+  font-size: 1.35rem;
+  line-height: 1.3;
+  text-wrap: balance;
+  margin-block-end: var(--prim-space-3);
   color: var(--ifm-color-primary);
+}
+
+.installSection {
+  padding-block: var(--prim-space-20);
+  padding-inline: 0;
+  background-color: var(--sem-surface-page);
+  border-block-start: 1px solid var(--sem-border-subtle);
+}
+
+.installTitle {
+  font-size: clamp(1.85rem, 3vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  margin-block-end: var(--prim-space-8);
+  color: var(--ifm-color-primary);
+}
+
+@media (hover: hover) {
+  .heroCode:hover {
+    border-color: var(--sem-border-hover);
+  }
+
+  .buttonPrimary:hover {
+    background-color: var(--comp-btn-primary-bg-hover);
+    color: var(--comp-btn-primary-fg);
+    box-shadow: var(--sem-shadow-cta-hover);
+    text-decoration: none;
+  }
+
+  .buttonSecondary:hover {
+    border-color: var(--sem-border-hover);
+    color: var(--ifm-color-primary);
+    text-decoration: none;
+  }
+
+  .featureCard:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--sem-shadow-card-hover);
+    border-color: var(--sem-border-hover);
+  }
+}
+
+@media (forced-colors: active) {
+  .buttonPrimary:focus-visible,
+  .buttonSecondary:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroCode,
+  .buttonPrimary,
+  .buttonSecondary,
+  .featureCard {
+    transition-duration: 0.01ms;
+  }
 }
 
 @media screen and (max-width: 996px) {
@@ -147,30 +234,16 @@
     text-align: center;
   }
 
-  .heroCode {
-    transform: none;
-    width: 100%;
+  .subtitle {
+    margin-inline: auto;
   }
 
-  .heroCode:hover {
-    transform: none;
+  .heroCode {
+    inline-size: 100%;
+    text-align: start;
   }
 
   .buttons {
     justify-content: center;
   }
-}
-
-.installSection {
-  padding: 6rem 0;
-  background-color: var(--ifm-background-color);
-  border-top: 1px solid var(--ifm-color-emphasis-200);
-}
-
-.installTitle {
-  font-size: 2.5rem;
-  font-weight: bold;
-  text-align: center;
-  margin-bottom: 3rem;
-  color: var(--ifm-color-primary);
 }

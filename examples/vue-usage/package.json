@@ -9,11 +9,10 @@
     "@archest/vitest": "workspace:*"
   },
   "devDependencies": {
-    "@vue/compiler-sfc": "^3.5.42",
-    "gql.tada": "^1.11.3",
-    "graphql": "^16.14.2",
-    "typescript": "^5.9.3",
+    "@vue/compiler-sfc": "^3.5.48",
+    "gql.tada": "^1.11.7",
+    "graphql": "^17.1.0",
     "villus": "^3.5.2",
-    "vitest": "^5.0.0"
+    "vitest": "^5.1.2"
   }
 }
